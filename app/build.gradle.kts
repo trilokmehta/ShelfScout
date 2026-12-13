@@ -16,12 +16,14 @@ android {
         targetSdk = 36
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
         versionCode = 1
-        versionName = "1.0.0"
+        versionName = "0.1.0"
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
+            // Pre-release: signed with the debug key so the APK installs. Use a real keystore before publishing to a store.
+            signingConfig = signingConfigs.getByName("debug")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
