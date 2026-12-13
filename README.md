@@ -139,3 +139,7 @@ From the command line:
 - Book data and covers: [Open Library](https://openlibrary.org), an Internet Archive project.
 - Extra descriptions: Google Books.
 - On-device recognition: Google ML Kit.
+
+## Found a bug?
+
+Please [report it on GitHub](https://github.com/trilokmehta/ShelfScout/issues/new). Include your Android version, what you were doing and, if you can, a screenshot.

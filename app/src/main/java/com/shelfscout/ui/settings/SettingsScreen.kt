@@ -1,5 +1,15 @@
 package com.shelfscout.ui.settings
 
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.ArrowForward
+import androidx.compose.material3.Icon
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.background
 import androidx.compose.runtime.remember
 import android.content.Intent
 import android.net.Uri
@@ -78,15 +88,13 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
             val version = remember { runCatching { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName }.getOrNull() ?: "" }
             SettingsCard("Version", "ShelfScout v$version") {}
         }
-        SettingsCard(
-            "Credits",
-            "★ Special thanks to Erpli.com \u2014 powered by Erpli.\n" +
-                "• Book data, covers and descriptions: Open Library (openlibrary.org), an Internet Archive project.\n" +
-                "• Extra book descriptions when Open Library has none: Google Books.\n" +
-                "• Text, barcode and image recognition: Google ML Kit, running on-device.\n" +
-                "• Camera: Android CameraX. Interface: Jetpack Compose and Material 3.\n" +
-                "• Illustrations and app design: ShelfScout."
-        ) {}
+        SettingsCard("Found a bug?", "Tell us what went wrong and what you were doing when it happened. Reports are tracked on GitHub.") {
+            val ctx = LocalContext.current
+            OutlinedButton(onClick = {
+                runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/trilokmehta/ShelfScout/issues/new"))) }
+            }) { Text("Report an issue on GitHub") }
+        }
+        CreditsCard()
     }
 }
 
@@ -124,6 +132,59 @@ private fun SettingsCard(title: String, body: String?, action: @Composable () ->
                 Text(body, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp, bottom = 8.dp))
             }
             Row { action() }
+        }
+    }
+}
+
+@Composable
+private fun CreditsCard() {
+    val ctx = LocalContext.current
+    val cs = MaterialTheme.colorScheme
+    Surface(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
+        shape = RoundedCornerShape(20.dp), color = cs.surface, shadowElevation = 1.dp
+    ) {
+        Column(Modifier.padding(16.dp)) {
+            Text("Credits", style = MaterialTheme.typography.titleMedium, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+
+            // special thanks banner
+            Surface(
+                onClick = { runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://erpli.com"))) } },
+                modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+                shape = RoundedCornerShape(16.dp), color = androidx.compose.ui.graphics.Color.Transparent
+            ) {
+                Row(
+                    Modifier.background(androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(cs.primaryContainer, cs.primary.copy(alpha = 0.55f))))
+                        .padding(14.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(
+                        Modifier.size(44.dp).clip(androidx.compose.foundation.shape.CircleShape).background(cs.primary),
+                        contentAlignment = Alignment.Center
+                    ) { Icon(androidx.compose.material.icons.Icons.Filled.Favorite, null, tint = cs.onPrimary) }
+                    Column(Modifier.weight(1f).padding(start = 14.dp)) {
+                        Text("SPECIAL THANKS", style = MaterialTheme.typography.labelSmall, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, color = cs.onPrimaryContainer.copy(alpha = 0.75f), letterSpacing = 1.2.sp)
+                        Text("Erpli.com", style = MaterialTheme.typography.titleLarge, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, color = cs.onPrimaryContainer)
+                        Text("Powered by Erpli", style = MaterialTheme.typography.bodyMedium, color = cs.onPrimaryContainer.copy(alpha = 0.85f))
+                    }
+                    Icon(androidx.compose.material.icons.Icons.Filled.ArrowForward, null, tint = cs.onPrimaryContainer.copy(alpha = 0.8f))
+                }
+            }
+
+            Spacer(Modifier.height(14.dp))
+            listOf(
+                "Book data & covers" to "Open Library, an Internet Archive project",
+                "Extra descriptions" to "Google Books",
+                "On-device recognition" to "Google ML Kit",
+                "Camera" to "Android CameraX",
+                "Interface" to "Jetpack Compose and Material 3"
+            ).forEachIndexed { i, (k, v) ->
+                if (i > 0) androidx.compose.material3.HorizontalDivider(color = cs.outlineVariant.copy(alpha = 0.4f))
+                Column(Modifier.padding(vertical = 9.dp)) {
+                    Text(k, style = MaterialTheme.typography.labelMedium, color = cs.primary)
+                    Text(v, style = MaterialTheme.typography.bodyMedium, color = cs.onSurface)
+                }
+            }
         }
     }
 }
