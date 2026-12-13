@@ -36,4 +36,6 @@ dependencies {
     implementation(libs.opencv)
     implementation(libs.mlkit.text.recognition.bundled)
     implementation(libs.mlkit.barcode.scanning.bundled)
+
+    testImplementation(libs.junit)
 }
