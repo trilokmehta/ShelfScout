@@ -20,6 +20,7 @@ import com.shelfscout.data.repository.ScanHistoryRepository
 import com.shelfscout.data.repository.WishlistRepository
 import com.shelfscout.recognition.engine.BookRecognitionEngine
 import com.shelfscout.recognition.model.BookReference
+import kotlinx.coroutines.flow.stateIn
 import com.shelfscout.recognition.match.CoverMatcher
 import com.shelfscout.recognition.match.WishlistMatcher
 import com.shelfscout.recognition.ocr.TextRecognizerWrapper
@@ -36,7 +37,13 @@ object ServiceLocator {
 
     private val api: OpenLibraryApi by lazy {
         val json = Json { ignoreUnknownKeys = true }
+        // Open Library can be slow (trending/search), so allow more than OkHttp's 10 second default
+        val client = okhttp3.OkHttpClient.Builder()
+            .connectTimeout(15, java.util.concurrent.TimeUnit.SECONDS)
+            .readTimeout(25, java.util.concurrent.TimeUnit.SECONDS)
+            .build()
         Retrofit.Builder()
+            .client(client)
             .baseUrl("https://openlibrary.org/")
             .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
             .build()
@@ -81,6 +88,15 @@ object ServiceLocator {
         }
 
     fun preferences(): AppPreferences = preferences
+
+    /** Current user settings, always available synchronously (updated as the user changes them). */
+    val settings: kotlinx.coroutines.flow.StateFlow<com.shelfscout.data.local.pref.AppSettings> by lazy {
+        preferences.settings.stateIn(
+            appScope,
+            kotlinx.coroutines.flow.SharingStarted.Eagerly,
+            com.shelfscout.data.local.pref.AppSettings()
+        )
+    }
     fun coverCache(): CoverImageCache = coverCache
 
     // Heavy objects (ML Kit clients, OpenCV cover-feature cache) are created once and reused.

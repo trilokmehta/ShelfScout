@@ -1,5 +1,6 @@
 package com.shelfscout.ui.wishlist
 
+import com.shelfscout.ui.common.LocalOpenBookDetails
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -24,6 +25,18 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.ShoppingCart
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.height
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -41,6 +54,7 @@ import com.shelfscout.ui.common.BookCover
 import com.shelfscout.ui.common.EmptyState
 import com.shelfscout.ui.common.ScreenHeader
 import com.shelfscout.ui.common.StatusPill
+import com.shelfscout.ui.common.WishlistIllustration
 
 @Composable
 fun WishlistScreen(modifier: Modifier = Modifier) {
@@ -49,6 +63,8 @@ fun WishlistScreen(modifier: Modifier = Modifier) {
     var query by remember { mutableStateOf("") }
     var statusFilter by remember { mutableStateOf("all") }
     var editing by remember { mutableStateOf<WishlistItem?>(null) }
+    val openDetails = LocalOpenBookDetails.current
+    var menuFor by remember { mutableStateOf<WishlistItem?>(null) }
     var removing by remember { mutableStateOf<WishlistItem?>(null) }
 
     LaunchedEffect(Unit) { viewModel.load() }
@@ -63,7 +79,7 @@ fun WishlistScreen(modifier: Modifier = Modifier) {
     }
 
     Column(modifier = modifier.fillMaxSize()) {
-        ScreenHeader("Wishlist", "${items.size} book${if (items.size == 1) "" else "s"}")
+        ScreenHeader("Wishlist", "${items.size} book${if (items.size == 1) "" else "s"}", illustration = { WishlistIllustration(size = 60.dp) })
         OutlinedTextField(
             value = query,
             onValueChange = { query = it },
@@ -78,14 +94,20 @@ fun WishlistScreen(modifier: Modifier = Modifier) {
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             listOf("all" to "All", "wishlist" to "Wishlist", "looking" to "Looking", "found" to "Found", "purchased" to "Purchased").forEach { (key, label) ->
-                FilterChip(selected = statusFilter == key, onClick = { statusFilter = key }, label = { Text(label) })
+                val count = if (key == "all") items.size else items.count { it.status == key }
+                FilterChip(
+                    selected = statusFilter == key, onClick = { statusFilter = key },
+                    label = { Text(if (count > 0) "$label · $count" else label) },
+                    shape = RoundedCornerShape(50)
+                )
             }
         }
         if (filtered.isEmpty()) {
             EmptyState(
                 Icons.Filled.Book,
                 if (items.isEmpty()) "Your wishlist is empty" else "No matches",
-                if (items.isEmpty()) "Discover books and add them here." else "Try a different search or filter."
+                if (items.isEmpty()) "Discover books and add them here." else "Try a different search or filter.",
+                illustration = { WishlistIllustration(size = 130.dp) }
             )
         } else {
             LazyColumn(
@@ -93,29 +115,62 @@ fun WishlistScreen(modifier: Modifier = Modifier) {
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 items(filtered, key = { it.entryId }) { item ->
-                    Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surface, shadowElevation = 1.dp) {
-                        Column(Modifier.padding(12.dp)) {
-                            Row(verticalAlignment = Alignment.Top) {
-                                BookCover(item.coverLocalPath)
-                                Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-                                    Text(item.title, style = MaterialTheme.typography.titleMedium, maxLines = 2)
-                                    Text(item.authors.joinToString(", ").ifBlank { "Unknown author" }, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
-                                    Row(Modifier.padding(top = 6.dp)) { StatusPill(item.status) }
-                                    if (!item.notes.isNullOrBlank()) {
-                                        Text(item.notes ?: "", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp), maxLines = 2)
-                                    }
+                    Surface(
+                        onClick = { openDetails(item.bookId) },
+                        shape = RoundedCornerShape(22.dp), color = MaterialTheme.colorScheme.surface, shadowElevation = 3.dp,
+                        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
+                    ) {
+                        Row(Modifier.padding(start = 12.dp, top = 12.dp, bottom = 12.dp, end = 4.dp), verticalAlignment = Alignment.Top) {
+                            BookCover(item.coverLocalPath, modifier = Modifier.size(width = 84.dp, height = 124.dp).clip(RoundedCornerShape(10.dp)))
+                            Column(Modifier.weight(1f).padding(start = 14.dp, end = 2.dp).heightIn(min = 124.dp), verticalArrangement = Arrangement.SpaceBetween) {
+                                Column {
+                                    Text(item.title, style = MaterialTheme.typography.titleMedium, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                                    Text(
+                                        item.authors.joinToString(", ").ifBlank { "Unknown author" } + (item.publicationYear?.let { " · $it" } ?: ""),
+                                        style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.padding(top = 2.dp)
+                                    )
                                 }
-                                IconButton(onClick = { removing = item }) { Icon(Icons.Filled.Delete, contentDescription = "Remove", tint = MaterialTheme.colorScheme.onSurfaceVariant) }
+                                Column {
+                                    if (!item.notes.isNullOrBlank()) {
+                                        Surface(shape = RoundedCornerShape(10.dp), color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f), modifier = Modifier.padding(top = 8.dp)) {
+                                            Text(item.notes ?: "", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp), maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                                        }
+                                    }
+                                    Row(Modifier.padding(top = 10.dp)) { StatusPill(item.status) }
+                                }
                             }
-                            Row(Modifier.padding(top = 4.dp)) {
-                                if (item.status != "found") TextButton(onClick = { viewModel.updateStatus(item, "found") }) { Text("Mark found") }
-                                if (item.status != "purchased") TextButton(onClick = { viewModel.updateStatus(item, "purchased") }) { Text("Purchased") }
-                                if (item.status != "looking") TextButton(onClick = { viewModel.updateStatus(item, "looking") }) { Text("Still looking") }
-                                TextButton(onClick = { editing = item }) { Text("Notes") }
-                            }
+                            IconButton(onClick = { menuFor = item }) { Icon(Icons.Filled.MoreVert, contentDescription = "Options", tint = MaterialTheme.colorScheme.onSurfaceVariant) }
                         }
                     }
                 }
+            }
+        }
+    }
+
+    menuFor?.let { item ->
+        @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+        androidx.compose.material3.ModalBottomSheet(onDismissRequest = { menuFor = null }) {
+            Column(Modifier.padding(horizontal = 20.dp).padding(bottom = 24.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    BookCover(item.coverLocalPath, modifier = Modifier.size(width = 44.dp, height = 64.dp).clip(RoundedCornerShape(8.dp)))
+                    Column(Modifier.padding(start = 14.dp)) {
+                        Text(item.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                        Text(item.authors.joinToString(", ").ifBlank { "Unknown author" }, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                    }
+                }
+                Text("Status", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 20.dp, bottom = 8.dp))
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf("wishlist" to "Wishlist", "looking" to "Still looking", "found" to "Found", "purchased" to "Purchased").forEach { (key, label) ->
+                        FilterChip(
+                            selected = item.status == key, shape = RoundedCornerShape(50), label = { Text(label) },
+                            onClick = { if (item.status != key) viewModel.updateStatus(item, key); menuFor = null }
+                        )
+                    }
+                }
+                androidx.compose.material3.HorizontalDivider(Modifier.padding(vertical = 14.dp), color = MaterialTheme.colorScheme.outlineVariant)
+                SheetAction(Icons.Filled.Edit, "Add or edit notes", MaterialTheme.colorScheme.onSurface) { menuFor = null; editing = item }
+                SheetAction(Icons.Filled.Delete, "Remove from wishlist", MaterialTheme.colorScheme.error) { menuFor = null; removing = item }
             }
         }
     }
@@ -138,5 +193,16 @@ fun WishlistScreen(modifier: Modifier = Modifier) {
             confirmButton = { TextButton(onClick = { viewModel.updateNotes(item.entryId, text); editing = null }) { Text("Save") } },
             dismissButton = { TextButton(onClick = { editing = null }) { Text("Cancel") } }
         )
+    }
+}
+
+@Composable
+private fun SheetAction(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, tint: androidx.compose.ui.graphics.Color, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).clickable(onClick = onClick).padding(horizontal = 8.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(icon, contentDescription = null, tint = tint)
+        Text(label, style = MaterialTheme.typography.bodyLarge, color = tint, modifier = Modifier.padding(start = 16.dp))
     }
 }

@@ -33,10 +33,13 @@ class TextRecognizerWrapper {
         recognizeUpright(downscale(upright))
     }
 
+    /** When false, only upright / sideways text is read (4 passes instead of 8): faster, easier on the battery. */
+    @Volatile var thoroughAngles: Boolean = true
+
     private suspend fun recognizeUpright(bitmap: Bitmap): OcrResult {
         // Read the three orientations concurrently; each returns its own boxes and text.
         val passes = coroutineScope {
-            intArrayOf(0, 90, 180, 270, 45, 135, 225, 315).map { angle ->
+            (if (thoroughAngles) intArrayOf(0, 90, 180, 270, 45, 135, 225, 315) else intArrayOf(0, 90, 180, 270)).map { angle ->
                 async {
                     if (angle % 90 != 0) return@async recognizeTilted(bitmap, angle)
                     val img = if (angle == 0) bitmap else rotate(bitmap, angle)

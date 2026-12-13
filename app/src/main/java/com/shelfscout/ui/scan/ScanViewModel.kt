@@ -74,18 +74,31 @@ class ScanViewModel : ViewModel() {
         _uiState.update { it.copy(isScanning = scanning) }
     }
 
+    /** Pushes the user's current settings into the recognisers; returns them for result filtering. */
+    private fun applySettings(): com.shelfscout.data.local.pref.AppSettings {
+        val s = ServiceLocator.settings.value
+        ServiceLocator.confidenceScorer().apply { strongThreshold = s.sensitivity.strong; possibleThreshold = s.sensitivity.possible }
+        ServiceLocator.textRecognizer().thoroughAngles = s.thoroughAngles
+        return s
+    }
+
+    private fun List<MatchResult>.visible(s: com.shelfscout.data.local.pref.AppSettings) =
+        if (s.showPossibleMatches) this else filter { it.level == com.shelfscout.recognition.model.MatchLevel.Strong }
+
     suspend fun scanPhoto(bitmap: Bitmap): List<MatchResult> {
+        val settings = applySettings()
         val eng = engine ?: buildEngine()
         val start = System.currentTimeMillis()
-        val result = eng.scan(bitmap, currentRefs)
+        val result = eng.scan(bitmap, currentRefs).visible(settings)
         ServiceLocator.scanHistoryRepository().addScanHistory("photo", result.size, System.currentTimeMillis() - start)
         recordFound(result)
         return result
     }
 
     suspend fun scanFrame(imageProxy: ImageProxy, rotationDegrees: Int): List<MatchResult> {
+        val settings = applySettings()
         val eng = engine ?: buildEngine()
-        return eng.scanImageProxy(imageProxy, rotationDegrees, currentRefs).also { recordFound(it) }
+        return eng.scanImageProxy(imageProxy, rotationDegrees, currentRefs).visible(settings).also { recordFound(it) }
     }
 
     private val _session = MutableStateFlow<List<MatchResult>>(emptyList())
@@ -109,6 +122,7 @@ class ScanViewModel : ViewModel() {
 
     private suspend fun recordFound(matches: List<MatchResult>) {
         mergeSession(matches)
+        if (!ServiceLocator.settings.value.autoMarkFound) return
         matches.filter { it.level == com.shelfscout.recognition.model.MatchLevel.Strong && recorded.add(it.bookId) }.forEach { m ->
             ServiceLocator.foundBookRepository().addFoundRecord(m.bookId, m.confidence, m.method)
             wishlistRepository.getEntryByBookId(m.bookId)?.let { wishlistRepository.updateStatus(it.id, "found") }

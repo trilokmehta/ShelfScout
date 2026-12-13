@@ -66,6 +66,6 @@ class WishlistMatcher(
 
     companion object {
         const val STRONG = 80f
-        const val POSSIBLE = 55f
+        const val POSSIBLE = 45f
     }
 }

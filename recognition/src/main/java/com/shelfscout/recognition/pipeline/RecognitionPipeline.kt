@@ -68,6 +68,7 @@ class RecognitionPipeline(
             val boosted = if (methods.size > 1) minOf(100f, best.confidence + 8f) else best.confidence
             // keep the rotated outline if any method (the cover matcher) produced one
             best.copy(confidence = boosted, method = methods.joinToString("+"), quad = best.quad ?: group.firstNotNullOfOrNull { it.quad })
-        }.filter { scorer.classify(it.confidence) != MatchLevel.None }
+        }.map { it.copy(level = scorer.classify(it.confidence)) }
+            .filter { it.level != MatchLevel.None }
             .sortedByDescending { it.confidence }
 }

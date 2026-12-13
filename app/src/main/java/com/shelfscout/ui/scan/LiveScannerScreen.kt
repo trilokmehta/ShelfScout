@@ -33,6 +33,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -42,6 +43,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.shelfscout.di.ServiceLocator
 import com.shelfscout.recognition.model.MatchResult
 import com.shelfscout.theme.PossibleMatchAmber
 import com.shelfscout.theme.StrongMatchGreen
@@ -70,6 +72,7 @@ fun LiveScannerScreen(modifier: Modifier = Modifier) {
     var analysing by remember { mutableStateOf(false) }
     var liveMatches by remember { mutableStateOf<List<MatchResult>>(emptyList()) }
     var shown by remember { mutableStateOf<List<MatchResult>>(emptyList()) }
+    var sheetPx by remember { mutableStateOf(0) }
     var lastHit by remember { mutableStateOf(0L) }
     val busy = remember { AtomicBoolean(false) }
     val lastAnalysis = remember { java.util.concurrent.atomic.AtomicLong(0) }
@@ -103,7 +106,7 @@ fun LiveScannerScreen(modifier: Modifier = Modifier) {
             .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST).build()
         analysis.setAnalyzer(executor) { imageProxy: ImageProxy ->
             val now = System.currentTimeMillis()
-            if (now - lastAnalysis.get() < 600 || !busy.compareAndSet(false, true)) {
+            if (now - lastAnalysis.get() < ServiceLocator.settings.value.scanSpeed.intervalMs || !busy.compareAndSet(false, true)) {
                 imageProxy.close()
             } else {
                 lastAnalysis.set(now)
@@ -131,7 +134,7 @@ fun LiveScannerScreen(modifier: Modifier = Modifier) {
     val seen = remember { mutableSetOf<Long>() }
     LaunchedEffect(liveMatches) {
         val fresh = liveMatches.filter { seen.add(it.bookId) }
-        if (fresh.isNotEmpty()) haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+        if (fresh.isNotEmpty() && ServiceLocator.settings.value.vibrateOnMatch) haptic.performHapticFeedback(HapticFeedbackType.LongPress)
     }
     val overlayAlpha by animateFloatAsState(if (liveMatches.isNotEmpty()) 1f else 0f, tween(350), label = "alpha")
 
@@ -149,24 +152,22 @@ fun LiveScannerScreen(modifier: Modifier = Modifier) {
             modifier = Modifier.fillMaxSize(),
             update = { previewView = it }
         )
-        if (liveMatches.isEmpty()) ScanGuide(Modifier.fillMaxSize(), active = wishlistCount > 0)
+        val sheetHeight = with(androidx.compose.ui.platform.LocalDensity.current) { sheetPx.toDp() }
+        if (liveMatches.isEmpty()) ScanGuide(Modifier.fillMaxSize(), active = wishlistCount > 0, bottomInset = sheetHeight)
         MatchOverlay(matches = shown, modifier = Modifier.fillMaxSize(), alpha = overlayAlpha)
 
-        CameraChip(
-            text = when {
+        ScanTopBar(
+            status = when {
                 wishlistCount == 0 -> "Add books to your wishlist first"
                 analysing -> "Scanning for $wishlistCount book${if (wishlistCount == 1) "" else "s"}…"
                 else -> "Looking for $wishlistCount book${if (wishlistCount == 1) "" else "s"}"
             },
             dotColor = if (liveMatches.isNotEmpty()) StrongMatchGreen else PossibleMatchAmber,
-            modifier = Modifier.align(Alignment.TopStart).statusBarsPadding().padding(start = 16.dp, top = 64.dp)
-        )
-        GlassIconButton(
-            icon = if (torchOn) Icons.Filled.FlashOn else Icons.Filled.FlashOff,
-            description = "Torch",
-            onClick = { torchOn = !torchOn },
-            active = torchOn,
-            modifier = Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(end = 16.dp, top = 58.dp)
+            camera = camera,
+            busy = analysing,
+            torchOn = torchOn,
+            onTorch = { torchOn = !torchOn },
+            modifier = Modifier.align(Alignment.TopStart).statusBarsPadding().padding(top = 64.dp)
         )
         val session by viewModel.session.collectAsStateWithLifecycle()
         ResultSheet(
@@ -176,7 +177,7 @@ fun LiveScannerScreen(modifier: Modifier = Modifier) {
             coverFor = viewModel::coverFor,
             idleHint = if (wishlistCount == 0) "Your wishlist is empty, so there's nothing to look for yet."
             else "Aim at a cover, a spine or a barcode and hold steady.",
-            modifier = Modifier.align(Alignment.BottomCenter)
+            modifier = Modifier.align(Alignment.BottomCenter).onSizeChanged { sheetPx = it.height }
         )
     }
 }

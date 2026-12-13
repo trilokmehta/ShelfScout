@@ -197,7 +197,12 @@ fun PhotoScannerScreen(modifier: Modifier = Modifier) {
                 update = { previewView = it }
             )
             ScanGuide(Modifier.fillMaxSize(), active = false)
-            CameraChip("Frame the shelf, cover or barcode", Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 64.dp))
+            ScanTopBar(
+                status = "Frame the shelf, cover or barcode",
+                dotColor = com.shelfscout.theme.StrongMatchGreen,
+                camera = camera,
+                modifier = Modifier.align(Alignment.TopStart).statusBarsPadding().padding(top = 64.dp)
+            )
             Row(
                 Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(bottom = 28.dp, start = 32.dp, end = 32.dp),
                 verticalAlignment = Alignment.CenterVertically

@@ -4,29 +4,20 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- book shadow -->
+    <!-- scan brackets -->
     <path
-        android:fillColor="#33000000"
-        android:pathData="M54,80 C46,75 36,75 27,78 L27,76 C36,73 46,73 54,78 C62,73 72,73 81,76 L81,78 C72,75 62,75 54,80 Z" />
-    <!-- left page -->
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M54,77 L54,53 C46,48 36,48 28,51 L28,75 C36,72 46,72 54,77 Z" />
-    <!-- right page (slightly shaded) -->
-    <path
-        android:fillColor="#FFE3F1CC"
-        android:pathData="M54,77 L54,53 C62,48 72,48 80,51 L80,75 C72,72 62,72 54,77 Z" />
-    <!-- page lines -->
-    <path
-        android:strokeColor="#FFB5CF93"
-        android:strokeWidth="1.2"
+        android:strokeColor="#FFB6F06A"
+        android:strokeWidth="3.2"
         android:strokeLineCap="round"
-        android:pathData="M34,58 C39,57 44,57 49,59 M34,64 C39,63 44,63 49,65 M59,59 C64,57 69,57 74,58 M59,65 C64,63 69,63 74,64" />
-    <!-- map pin -->
-    <path
-        android:fillColor="#FFD7FF8A"
-        android:pathData="M54,56 C54,56 41,43 41,33 C41,25.8 46.8,20 54,20 C61.2,20 67,25.8 67,33 C67,43 54,56 54,56 Z" />
-    <path
-        android:fillColor="#FF2F5A12"
-        android:pathData="M54,28 A5,5 0 1,1 53.99,28 Z" />
+        android:strokeLineJoin="round"
+        android:pathData="M29,38 L29,31 Q29,29 31,29 L38,29 M70,29 L77,29 Q79,29 79,31 L79,38 M79,70 L79,77 Q79,79 77,79 L70,79 M38,79 L31,79 Q29,79 29,77 L29,70" />
+    <!-- book spines -->
+    <path android:fillColor="#FFE9F5DC" android:pathData="M35,43 h10 a2,2 0 0 1 2,2 v32 h-15 v-32 a2,2 0 0 1 2,-2 z" />
+    <path android:fillColor="#FFB6F06A" android:pathData="M48,34 h12 a2,2 0 0 1 2,2 v40 h-16 v-40 a2,2 0 0 1 2,-2 z" />
+    <path android:fillColor="#FF7FC24A" android:pathData="M64,46 h10 a2,2 0 0 1 2,2 v28 h-14 v-28 a2,2 0 0 1 2,-2 z" />
+    <!-- spine details -->
+    <path android:fillColor="#FF24581A" android:pathData="M48,44 h14 v2.5 h-14 z M48,50 h14 v1.5 h-14 z" />
+    <path android:fillColor="#FF24581A" android:pathData="M33,52 h13 v2 h-13 z" />
+    <!-- shelf -->
+    <path android:fillColor="#FFFFFFFF" android:pathData="M29,76 h50 a1.5,1.5 0 0 1 1.5,1.5 v1 a1.5,1.5 0 0 1 -1.5,1.5 h-50 a1.5,1.5 0 0 1 -1.5,-1.5 v-1 a1.5,1.5 0 0 1 1.5,-1.5 z" />
 </vector>

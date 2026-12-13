@@ -20,13 +20,26 @@ data class OpenLibraryDoc(
     @SerialName("isbn") val isbn: List<String> = emptyList(),
     @SerialName("edition_key") val editionKey: List<String> = emptyList(),
     @SerialName("cover_i") val coverId: Int? = null,
-    @SerialName("publish_date") val publishDate: List<String> = emptyList()
+    @SerialName("publish_date") val publishDate: List<String> = emptyList(),
+    @SerialName("subtitle") val subtitle: String? = null,
+    @SerialName("edition_count") val editionCount: Int? = null,
+    @SerialName("language") val language: List<String> = emptyList(),
+    @SerialName("subject") val subject: List<String> = emptyList(),
+    @SerialName("number_of_pages_median") val pagesMedian: Int? = null,
+    @SerialName("ratings_average") val ratingsAverage: Double? = null,
+    @SerialName("ratings_count") val ratingsCount: Int? = null,
+    @SerialName("first_sentence") val firstSentence: List<String> = emptyList(),
+    @SerialName("author_key") val authorKey: List<String> = emptyList()
 )
 
 @Serializable
 data class OpenLibraryWorkResponse(
     val title: String? = null,
-    val authors: List<OpenLibraryAuthor> = emptyList()
+    val authors: List<OpenLibraryAuthor> = emptyList(),
+    /** Either a plain string or {"type": ..., "value": "..."}. */
+    val description: kotlinx.serialization.json.JsonElement? = null,
+    val subjects: List<String> = emptyList(),
+    @SerialName("first_publish_date") val firstPublishDate: String? = null
 )
 
 @Serializable
@@ -47,5 +60,19 @@ data class OpenLibraryEdition(
     @SerialName("isbn_10") val isbn10: List<String> = emptyList(),
     @SerialName("publish_date") val publishDate: List<String> = emptyList(),
     @SerialName("publishers") val publishers: List<String> = emptyList(),
+    @SerialName("cover_i") val coverId: Int? = null,
+    @SerialName("description") val description: kotlinx.serialization.json.JsonElement? = null
+)
+
+@Serializable
+data class OpenLibraryTrendingResponse(val works: List<OpenLibraryTrendingWork> = emptyList())
+
+/** Deliberately minimal: only the fields the trending shelf needs. */
+@Serializable
+data class OpenLibraryTrendingWork(
+    @SerialName("key") val key: String? = null,
+    @SerialName("title") val title: String? = null,
+    @SerialName("author_name") val authorName: List<String> = emptyList(),
+    @SerialName("first_publish_year") val firstPublishYear: Int? = null,
     @SerialName("cover_i") val coverId: Int? = null
 )

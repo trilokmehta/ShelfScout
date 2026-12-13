@@ -6,6 +6,8 @@ import kotlinx.coroutines.flow.Flow
 
 interface WishlistRepository {
     fun getWishlistEntries(): Flow<List<WishlistEntry>>
+    /** Live list of wishlist books: re-emits when a book is added, changed, or its cover finishes downloading. */
+    fun observeWishlistItems(): Flow<List<WishlistItem>>
     suspend fun getWishlistItems(): List<WishlistItem>
     suspend fun getWishlistItemsByStatus(status: String): List<WishlistItem>
     suspend fun addBookToWishlist(bookId: Long, status: String = "wishlist", notes: String? = null): Long

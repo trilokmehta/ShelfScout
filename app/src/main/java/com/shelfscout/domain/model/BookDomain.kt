@@ -41,3 +41,25 @@ data class FoundRecord(
     val recognitionMethod: String,
     val purchaseStatus: String
 )
+
+/** Everything Open Library knows about a book, shown when a search result is opened. */
+data class BookDetails(
+    val title: String,
+    val subtitle: String?,
+    val authors: List<String>,
+    val description: String?,
+    val firstPublishYear: Int?,
+    val firstPublishDate: String?,
+    val publishers: List<String>,
+    val editionCount: Int?,
+    val pages: Int?,
+    val languages: List<String>,
+    val subjects: List<String>,
+    val isbn10: List<String>,
+    val isbn13: List<String>,
+    val ratingAverage: Double?,
+    val ratingCount: Int?,
+    val firstSentence: String?,
+    val coverUrl: String?,
+    val openLibraryUrl: String?
+)

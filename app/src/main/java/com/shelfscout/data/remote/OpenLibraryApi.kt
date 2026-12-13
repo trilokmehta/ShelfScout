@@ -13,8 +13,17 @@ interface OpenLibraryApi {
     suspend fun search(
         @Query("q") query: String,
         @Query("limit") limit: Int = 25,
-        @Query("fields") fields: String = "key,title,author_name,publisher,first_publish_year,cover_i"
+        @Query("fields") fields: String = "key,title,author_name,publisher,first_publish_year,cover_i",
+        @Query("offset") offset: Int = 0,
+        @Query("sort") sort: String? = null
     ): OpenLibrarySearchResponse
+
+    /** What readers are opening right now. [period]: daily, weekly, monthly. */
+    @GET("trending/{period}.json")
+    suspend fun trending(
+        @Path("period") period: String,
+        @Query("limit") limit: Int = 20
+    ): com.shelfscout.data.remote.model.OpenLibraryTrendingResponse
 
     @GET("works/{key}.json")
     suspend fun getWork(@Path("key") key: String): OpenLibraryWorkResponse

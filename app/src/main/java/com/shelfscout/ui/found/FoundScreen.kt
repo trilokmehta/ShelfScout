@@ -1,5 +1,6 @@
 package com.shelfscout.ui.found
 
+import com.shelfscout.ui.common.LocalOpenBookDetails
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -41,7 +42,8 @@ fun FoundScreen(modifier: Modifier = Modifier) {
         } else {
             LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 items(records, key = { it.id }) { r ->
-                    Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surface, shadowElevation = 1.dp) {
+                    val openDetails = LocalOpenBookDetails.current
+                    Surface(onClick = { openDetails(r.bookId) },shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surface, shadowElevation = 1.dp) {
                         Column(Modifier.padding(14.dp)) {
                             Text(r.title, style = MaterialTheme.typography.titleMedium)
                             Text(r.authors.joinToString(", "), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)

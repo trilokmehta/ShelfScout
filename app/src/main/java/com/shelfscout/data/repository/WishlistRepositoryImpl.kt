@@ -6,6 +6,7 @@ import com.shelfscout.data.local.db.dao.WishlistDao
 import com.shelfscout.data.local.db.entity.WishlistEntry
 import com.shelfscout.domain.model.WishlistItem
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 
 class WishlistRepositoryImpl(
     private val wishlistDao: WishlistDao,
@@ -20,11 +21,20 @@ class WishlistRepositoryImpl(
     override suspend fun getWishlistItemsByStatus(status: String): List<WishlistItem> =
         toItems(wishlistDao.getByStatus(status).first())
 
+    override fun observeWishlistItems(): Flow<List<WishlistItem>> =
+        combine(wishlistDao.getAll(), bookDao.getAllSortedByDate()) { entries, books ->
+            buildItems(entries, books.associateBy { it.id })
+        }
+
     private suspend fun toItems(entries: List<WishlistEntry>): List<WishlistItem> {
         // one batched query instead of a lookup per entry (SQLite variable limit: chunk large lists)
         val booksById = entries.map { it.bookId }.distinct().chunked(500)
             .flatMap { bookDao.getByIds(it) }.associateBy { it.id }
-        return entries.mapNotNull { entry ->
+        return buildItems(entries, booksById)
+    }
+
+    private fun buildItems(entries: List<WishlistEntry>, booksById: Map<Long, com.shelfscout.data.local.db.entity.Book>): List<WishlistItem> =
+        entries.mapNotNull { entry ->
             val book = booksById[entry.bookId] ?: return@mapNotNull null
             WishlistItem(
                 entryId = entry.id,
@@ -39,7 +49,6 @@ class WishlistRepositoryImpl(
                 notes = entry.notes
             )
         }
-    }
 
     override suspend fun addBookToWishlist(bookId: Long, status: String, notes: String?): Long {
         wishlistDao.getByBookId(bookId)?.let { return it.id }

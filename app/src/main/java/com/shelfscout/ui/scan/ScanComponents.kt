@@ -20,7 +20,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Book
+import androidx.compose.material.icons.filled.FlashOff
+import androidx.compose.material.icons.filled.FlashOn
 import androidx.compose.material.icons.filled.Image
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.TextFields
 import androidx.compose.material3.Icon
@@ -50,7 +53,10 @@ private val Glass = Color(0xAA101410)
 /** Frosted pill that floats over the camera: Live / Photo switch. */
 @Composable
 fun ScanModeSwitch(selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
-    Surface(modifier = modifier, shape = RoundedCornerShape(50), color = Glass) {
+    Surface(
+        modifier = modifier, shape = RoundedCornerShape(50), color = Glass,
+        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.18f))
+    ) {
         Row(Modifier.padding(4.dp)) {
             listOf("Live", "Photo").forEachIndexed { i, label ->
                 val on = i == selected
@@ -74,8 +80,8 @@ fun ScanModeSwitch(selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = 
 /** Small translucent chip drawn over the camera. */
 @Composable
 fun CameraChip(text: String, modifier: Modifier = Modifier, dotColor: Color? = null) {
-    Surface(modifier = modifier, shape = RoundedCornerShape(50), color = Glass) {
-        Row(Modifier.padding(horizontal = 12.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+    Surface(modifier = modifier, shape = RoundedCornerShape(50), color = Glass, border = BorderStroke(1.dp, Color.White.copy(alpha = 0.14f))) {
+        Row(Modifier.padding(horizontal = 14.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
             if (dotColor != null) {
                 Box(Modifier.size(8.dp).clip(CircleShape).background(dotColor))
                 Spacer(Modifier.width(8.dp))
@@ -108,9 +114,11 @@ private fun methodLabel(method: String): String = method.split("+").joinToString
 
 @Composable
 fun MatchCard(match: MatchResult, coverPath: String?, modifier: Modifier = Modifier) {
+    val openDetails = com.shelfscout.ui.common.LocalOpenBookDetails.current
     val strong = match.level == MatchLevel.Strong
     val color = if (strong) StrongMatchGreen else PossibleMatchAmber
     Surface(
+        onClick = { openDetails(match.bookId) },
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(18.dp),
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
@@ -229,3 +237,58 @@ fun Modifier.pinchToZoom(camera: () -> androidx.camera.core.Camera?): Modifier =
             }
         }
     }
+
+/** Zoom level of the camera, kept up to date as the user pinches. */
+@Composable
+fun rememberZoomRatio(camera: androidx.camera.core.Camera?): Float {
+    var zoom by androidx.compose.runtime.remember { androidx.compose.runtime.mutableFloatStateOf(1f) }
+    val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    androidx.compose.runtime.DisposableEffect(camera, owner) {
+        val live = camera?.cameraInfo?.zoomState
+        val observer = androidx.lifecycle.Observer<androidx.camera.core.ZoomState> { zoom = it.zoomRatio }
+        live?.observe(owner, observer)
+        onDispose { live?.removeObserver(observer) }
+    }
+    return zoom
+}
+
+/**
+ * One tidy row under the mode switch: a status pill on the left (its dot pulses while [busy]),
+ * then the zoom level (tap to reset) and an optional torch button on the right.
+ */
+@Composable
+fun ScanTopBar(
+    status: String,
+    dotColor: Color,
+    camera: androidx.camera.core.Camera?,
+    modifier: Modifier = Modifier,
+    busy: Boolean = false,
+    torchOn: Boolean? = null,
+    onTorch: () -> Unit = {}
+) {
+    val zoom = rememberZoomRatio(camera)
+    val pulse by androidx.compose.animation.core.rememberInfiniteTransition(label = "dot").animateFloat(
+        0.35f, 1f,
+        androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(650), androidx.compose.animation.core.RepeatMode.Reverse),
+        label = "dotAlpha"
+    )
+    Row(modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+        CameraChip(text = status, dotColor = dotColor.copy(alpha = if (busy) pulse else 1f), modifier = Modifier.weight(1f, fill = false))
+        Spacer(Modifier.weight(1f))
+        if (zoom > 1.05f) {
+            Surface(
+                shape = RoundedCornerShape(50), color = Glass,
+                modifier = Modifier.clip(RoundedCornerShape(50)).clickable { camera?.cameraControl?.setZoomRatio(1f) }
+            ) {
+                Text("%.1fx".format(zoom), style = MaterialTheme.typography.labelLarge, color = Color.White, modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
+            }
+            Spacer(Modifier.width(8.dp))
+        }
+        if (torchOn != null) {
+            GlassIconButton(
+                icon = if (torchOn) androidx.compose.material.icons.Icons.Filled.FlashOn else androidx.compose.material.icons.Icons.Filled.FlashOff,
+                description = "Torch", onClick = onTorch, active = torchOn
+            )
+        }
+    }
+}

@@ -8,16 +8,15 @@
     <path android:pathData="M0,0h108v108h-108z">
         <aapt:attr name="android:fillColor">
             <gradient
-                android:startX="20" android:startY="0"
-                android:endX="88" android:endY="108"
+                android:startX="0" android:startY="0"
+                android:endX="108" android:endY="108"
                 android:type="linear">
-                <item android:color="#FF7CB342" android:offset="0.0" />
-                <item android:color="#FF33691E" android:offset="1.0" />
+                <item android:color="#FF24581A" android:offset="0.0" />
+                <item android:color="#FF0C2008" android:offset="1.0" />
             </gradient>
         </aapt:attr>
     </path>
-    <!-- soft highlight -->
     <path
-        android:fillColor="#22FFFFFF"
-        android:pathData="M-10,-10 L70,-10 C40,20 20,50 -10,70 Z" />
+        android:fillColor="#14B6F06A"
+        android:pathData="M54,54 m-46,0 a46,46 0 1,0 92,0 a46,46 0 1,0 -92,0" />
 </vector>

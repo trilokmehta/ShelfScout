@@ -1,5 +1,6 @@
 package com.shelfscout.ui.home
 
+import com.shelfscout.ui.common.LocalOpenBookDetails
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -9,6 +10,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -30,6 +32,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.foundation.layout.Box
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -42,6 +51,10 @@ import com.shelfscout.theme.PossibleMatchAmber
 import com.shelfscout.theme.StrongMatchGreen
 import com.shelfscout.ui.common.BookCover
 import com.shelfscout.ui.common.EmptyState
+import com.shelfscout.ui.common.HeaderMenu
+import com.shelfscout.ui.common.HeaderMenuItem
+import com.shelfscout.ui.common.ShelfIllustration
+import com.shelfscout.ui.common.WishlistIllustration
 import com.shelfscout.ui.common.ScreenHeader
 import com.shelfscout.ui.common.SectionTitle
 import com.shelfscout.ui.common.StatTile
@@ -64,9 +77,14 @@ fun HomeScreen(
         ScreenHeader(
             title = "ShelfScout",
             subtitle = "Find the books you're hunting for",
+            illustration = { ShelfIllustration(size = 60.dp) },
             actions = {
-                IconButton(onClick = onFoundSelected) { Icon(Icons.Filled.Folder, contentDescription = "Found books") }
-                IconButton(onClick = onSettingsSelected) { Icon(Icons.Filled.Settings, contentDescription = "Settings") }
+                HeaderMenu(
+                    items = listOf(
+                        HeaderMenuItem(Icons.Filled.Folder, "Found books", "Books you've spotted", onFoundSelected),
+                        HeaderMenuItem(Icons.Filled.Settings, "Settings", "Scanning, theme & more", onSettingsSelected)
+                    )
+                )
             }
         )
         LazyColumn(contentPadding = PaddingValues(bottom = 24.dp)) {
@@ -123,18 +141,23 @@ fun HomeScreen(
             item { SectionTitle("Recently added") }
             if (items.isEmpty()) {
                 item {
-                    EmptyState(Icons.Filled.Book, "Your wishlist is empty", "Search for a book in Discover and add it to start hunting.")
+                    EmptyState(
+                        Icons.Filled.Book, "Your wishlist is empty", "Search for a book in Discover and add it to start hunting.",
+                        illustration = { WishlistIllustration(size = 120.dp) }
+                    )
                 }
             } else {
                 items(items.sortedByDescending { it.addedAt }.take(5), key = { it.entryId }) { book ->
+                    val openDetails = LocalOpenBookDetails.current
                     Surface(
+                        onClick = { openDetails(book.bookId) },
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
                         shape = RoundedCornerShape(16.dp),
                         color = MaterialTheme.colorScheme.surface,
                         shadowElevation = 1.dp
                     ) {
                         Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                            BookCover(book.coverLocalPath)
+                            BookCover(book.coverLocalPath, modifier = Modifier.size(width = 68.dp, height = 100.dp))
                             Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
                                 Text(book.title, style = MaterialTheme.typography.titleMedium, maxLines = 2)
                                 Text(book.authors.joinToString(", "), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
