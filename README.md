@@ -35,7 +35,9 @@ An offline-first Android app that spots the titles on your wishlist in a live ca
     <td align="center"><img src="docs/screenshots/details.png" width="200" alt="Book details" /><br /><sub><b>Book details</b><br />Descriptions, ratings, editions, links</sub></td>
   </tr>
   <tr>
+    <td align="center"><img src="docs/screenshots/found.png" width="200" alt="Found books" /><br /><sub><b>Found books</b><br />Everything you've spotted, with covers</sub></td>
     <td align="center"><img src="docs/screenshots/scan.png" width="200" alt="Live scanner" /><br /><sub><b>Scan</b><br />Point at a shelf, matches light up</sub></td>
+    <td align="center"><img src="docs/screenshots/settings.png" width="200" alt="Settings" /><br /><sub><b>Settings</b><br />Theme, scan speed, sensitivity, credits</sub></td>
   </tr>
 </table>
 </div>

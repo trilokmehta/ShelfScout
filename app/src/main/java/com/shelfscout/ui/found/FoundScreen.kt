@@ -1,5 +1,8 @@
 package com.shelfscout.ui.found
 
+import kotlinx.coroutines.launch
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.fillMaxWidth
 import com.shelfscout.ui.common.LocalOpenBookDetails
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -43,8 +46,20 @@ fun FoundScreen(modifier: Modifier = Modifier, showHeader: Boolean = true) {
             LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 items(records, key = { it.id }) { r ->
                     val openDetails = LocalOpenBookDetails.current
-                    Surface(onClick = { openDetails(r.bookId) },shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surface, shadowElevation = 1.dp) {
-                        Column(Modifier.padding(14.dp)) {
+                    Surface(onClick = { openDetails(r.bookId) }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surface, shadowElevation = 1.dp) {
+                        Row(Modifier.padding(14.dp)) {
+                        val cover by androidx.compose.runtime.produceState<Pair<String?, String?>>(null to null, r.bookId) {
+                            val repo = com.shelfscout.di.ServiceLocator.bookRepository()
+                            val path = repo.getCoverPath(r.bookId)
+                            val isbn = repo.getBook(r.bookId)?.isbn13?.split(",")?.firstOrNull { it.length == 13 }
+                            value = path to isbn?.let { "https://covers.openlibrary.org/b/isbn/$it-M.jpg" }
+                            if (path == null) {
+                                // cache the cover for next time
+                                com.shelfscout.di.ServiceLocator.appScope.launch { repo.enrichBook(r.bookId) }
+                            }
+                        }
+                        com.shelfscout.ui.common.BookCover(cover.first, url = cover.second, modifier = Modifier.size(width = 72.dp, height = 106.dp))
+                        Column(Modifier.weight(1f).padding(start = 14.dp)) {
                             Text(r.title, style = MaterialTheme.typography.titleMedium)
                             Text(r.authors.joinToString(", "), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Text(
@@ -60,6 +75,7 @@ fun FoundScreen(modifier: Modifier = Modifier, showHeader: Boolean = true) {
                                 if (r.purchaseStatus != "purchased") TextButton(onClick = { viewModel.markPurchased(r) }) { Text("Mark purchased") }
                                 TextButton(onClick = { viewModel.remove(r) }) { Text("Not found") }
                             }
+                        }
                         }
                     }
                 }

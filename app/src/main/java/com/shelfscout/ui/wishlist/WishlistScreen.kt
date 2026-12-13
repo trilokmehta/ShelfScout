@@ -101,8 +101,7 @@ fun WishlistScreen(modifier: Modifier = Modifier) {
         }
         if (showFound) {
             com.shelfscout.ui.found.FoundScreen(Modifier.weight(1f), showHeader = false)
-            return@Column
-        }
+        } else {
         OutlinedTextField(
             value = query,
             onValueChange = { query = it },
@@ -168,6 +167,7 @@ fun WishlistScreen(modifier: Modifier = Modifier) {
                     }
                 }
             }
+        }
         }
     }
 

@@ -18,9 +18,7 @@ import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.LocalFireDepartment
 import androidx.compose.material.icons.outlined.BookmarkBorder
-import androidx.compose.material.icons.outlined.CameraAlt
 import androidx.compose.material.icons.filled.Bookmark
-import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Surface
 import androidx.compose.material3.NavigationBarItemDefaults
@@ -62,12 +60,43 @@ object Screen {
     const val Settings = "settings"
 }
 
+/** Barcode scanner icon: scan brackets around vertical bars. [bold] draws thicker bars for the selected state. */
+private fun barcodeScanner(bold: Boolean): ImageVector = ImageVector.Builder(
+    name = "BarcodeScanner", defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f
+).apply {
+    val black = androidx.compose.ui.graphics.SolidColor(Color.Black)
+    // corner brackets
+    addPath(
+        androidx.compose.ui.graphics.vector.PathData {
+            moveTo(3f, 8f); verticalLineTo(5f); quadTo(3f, 3f, 5f, 3f); horizontalLineTo(8f)
+            moveTo(16f, 3f); horizontalLineTo(19f); quadTo(21f, 3f, 21f, 5f); verticalLineTo(8f)
+            moveTo(21f, 16f); verticalLineTo(19f); quadTo(21f, 21f, 19f, 21f); horizontalLineTo(16f)
+            moveTo(8f, 21f); horizontalLineTo(5f); quadTo(3f, 21f, 3f, 19f); verticalLineTo(16f)
+        },
+        stroke = black, strokeLineWidth = 2f, strokeLineCap = androidx.compose.ui.graphics.StrokeCap.Round
+    )
+    // barcode bars
+    val w = if (bold) 1.7f else 1.2f
+    listOf(6.5f, 9f, 11f, 13.5f, 16f).forEachIndexed { i, x ->
+        val bw = if (i % 2 == 0) w else w * 0.7f
+        addPath(
+            androidx.compose.ui.graphics.vector.PathData {
+                moveTo(x, 7.5f); horizontalLineTo(x + bw); verticalLineTo(16.5f); horizontalLineTo(x); close()
+            },
+            fill = black
+        )
+    }
+}.build()
+
+private val BarcodeScannerIcon = barcodeScanner(false)
+private val BarcodeScannerIconFilled = barcodeScanner(true)
+
 private data class NavItem(val route: String, val label: String, val icon: ImageVector, val selectedIcon: ImageVector)
 
 private val navItems = listOf(
     NavItem(Screen.Home, "Home", Icons.Outlined.Home, Icons.Filled.Home),
     NavItem(Screen.Discover, "Discover", Icons.Outlined.Search, Icons.Filled.Search),
-    NavItem(Screen.Scan, "Scan", Icons.Outlined.CameraAlt, Icons.Filled.CameraAlt),
+    NavItem(Screen.Scan, "Scan", BarcodeScannerIcon, BarcodeScannerIconFilled),
     NavItem(Screen.Trending, "Trending", Icons.Outlined.LocalFireDepartment, Icons.Filled.LocalFireDepartment),
     NavItem(Screen.Wishlist, "Wishlist", Icons.Outlined.BookmarkBorder, Icons.Filled.Bookmark)
 )
@@ -85,7 +114,7 @@ fun AppNavigator() {
             Surface(color = MaterialTheme.colorScheme.surface, tonalElevation = 3.dp, shadowElevation = 8.dp) {
                 Column {
                     androidx.compose.material3.HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-                    NavigationBar(containerColor = Color.Transparent, tonalElevation = 0.dp, modifier = Modifier.padding(horizontal = 8.dp)) {
+                    NavigationBar(containerColor = Color.Transparent, tonalElevation = 0.dp, modifier = Modifier.padding(horizontal = 12.dp).height(86.dp)) {
                         navItems.forEach { item ->
                             val selected = currentRoute == item.route || (item.route == Screen.Wishlist && currentRoute == Screen.Found)
                             NavigationBarItem(
@@ -96,11 +125,11 @@ fun AppNavigator() {
                                         launchSingleTop = true
                                     }
                                 },
-                                icon = { Icon(if (selected) item.selectedIcon else item.icon, contentDescription = item.label, modifier = Modifier.size(24.dp)) },
+                                icon = { Icon(if (selected) item.selectedIcon else item.icon, contentDescription = item.label, modifier = Modifier.size(28.dp)) },
                                 label = {
                                     Text(
                                         item.label,
-                                        style = MaterialTheme.typography.labelSmall,
+                                        style = MaterialTheme.typography.labelMedium,
                                         fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                                         maxLines = 1
                                     )
@@ -125,7 +154,13 @@ fun AppNavigator() {
             com.shelfscout.ui.common.LocalOpenSettings provides (if (currentRoute == Screen.Settings) null else ({ navController.navigate(Screen.Settings) { launchSingleTop = true } }))
         ) {
         com.shelfscout.ui.common.BookDetailsHost {
-        NavHost(navController = navController, startDestination = Screen.Home) {
+        NavHost(
+            navController = navController, startDestination = Screen.Home,
+            enterTransition = { androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(320, delayMillis = 60)) + androidx.compose.animation.scaleIn(androidx.compose.animation.core.tween(320, delayMillis = 60), initialScale = 0.97f) },
+            exitTransition = { androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(140)) },
+            popEnterTransition = { androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(320, delayMillis = 60)) + androidx.compose.animation.scaleIn(androidx.compose.animation.core.tween(320, delayMillis = 60), initialScale = 0.97f) },
+            popExitTransition = { androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(140)) }
+        ) {
             composable(Screen.Home) {
                 HomeScreen(
                     onFoundSelected = { navController.navigate(Screen.Wishlist) { launchSingleTop = true } },
