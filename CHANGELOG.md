@@ -1,0 +1,11 @@
+# Changelog
+
+All notable changes to this project are listed here.
+Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow [Semantic Versioning](https://semver.org/).
+
+Every PR into `dev` adds one line under **Unreleased**. At release time, **Unreleased** is renamed to the new version and date.
+
+## [Unreleased]
+
+### Added
+- CI (build, tests, lint, secret scan), signed APK releases on tags, recognition unit tests, dev/main branch workflow with auto-merge
