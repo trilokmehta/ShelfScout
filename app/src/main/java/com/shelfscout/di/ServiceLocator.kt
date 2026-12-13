@@ -1,0 +1,94 @@
+package com.shelfscout.di
+
+import android.content.Context
+import com.shelfscout.data.remote.OpenLibraryApi
+import kotlinx.serialization.json.Json
+import okhttp3.MediaType.Companion.toMediaType
+import retrofit2.Retrofit
+import retrofit2.converter.kotlinx.serialization.asConverterFactory
+import com.shelfscout.data.local.db.AppDatabase
+import com.shelfscout.data.local.db.dao.BookDao
+import com.shelfscout.data.local.db.dao.FoundBookDao
+import com.shelfscout.data.local.db.dao.ScanHistoryDao
+import com.shelfscout.data.local.db.dao.WishlistDao
+import com.shelfscout.data.local.image.CoverImageCache
+import com.shelfscout.data.local.pref.AppPreferences
+import com.shelfscout.data.local.pref.DataStoreProvider
+import com.shelfscout.data.repository.BookRepository
+import com.shelfscout.data.repository.FoundBookRepository
+import com.shelfscout.data.repository.ScanHistoryRepository
+import com.shelfscout.data.repository.WishlistRepository
+import com.shelfscout.recognition.engine.BookRecognitionEngine
+import com.shelfscout.recognition.model.BookReference
+import com.shelfscout.recognition.match.WishlistMatcher
+import com.shelfscout.recognition.ocr.TextRecognizerWrapper
+import com.shelfscout.recognition.pipeline.RecognitionPipeline
+import com.shelfscout.recognition.barcode.BarcodeScannerWrapper
+import com.shelfscout.recognition.score.ConfidenceScorer
+
+object ServiceLocator {
+    val appScope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO)
+
+    private lateinit var database: AppDatabase
+    private lateinit var preferences: AppPreferences
+    private lateinit var coverCache: CoverImageCache
+
+    private val api: OpenLibraryApi by lazy {
+        val json = Json { ignoreUnknownKeys = true }
+        Retrofit.Builder()
+            .baseUrl("https://openlibrary.org/")
+            .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
+            .build()
+            .create(OpenLibraryApi::class.java)
+    }
+
+    private var bookRepository: BookRepository? = null
+    private var wishlistRepository: WishlistRepository? = null
+    private var foundBookRepository: FoundBookRepository? = null
+    private var scanHistoryRepository: ScanHistoryRepository? = null
+
+    fun init(context: Context) {
+        val appContext = context.applicationContext
+        database = AppDatabase.getInstance(appContext)
+        preferences = DataStoreProvider.create(appContext)
+        coverCache = CoverImageCache(appContext)
+    }
+
+    val bookDao: BookDao get() = database.bookDao()
+    val wishlistDao: WishlistDao get() = database.wishlistDao()
+    val foundBookDao: FoundBookDao get() = database.foundBookDao()
+    val scanHistoryDao: ScanHistoryDao get() = database.scanHistoryDao()
+
+    fun bookRepository(): BookRepository =
+        bookRepository ?: run {
+            com.shelfscout.data.repository.BookRepositoryImpl(api, bookDao, coverCache).also { bookRepository = it }
+        }
+
+    fun wishlistRepository(): WishlistRepository =
+        wishlistRepository ?: run {
+            com.shelfscout.data.repository.WishlistRepositoryImpl(wishlistDao, bookDao).also { wishlistRepository = it }
+        }
+
+    fun foundBookRepository(): FoundBookRepository =
+        foundBookRepository ?: run {
+            com.shelfscout.data.repository.FoundBookRepositoryImpl(foundBookDao, bookDao).also { foundBookRepository = it }
+        }
+
+    fun scanHistoryRepository(): ScanHistoryRepository =
+        scanHistoryRepository ?: run {
+            com.shelfscout.data.repository.ScanHistoryRepositoryImpl(scanHistoryDao).also { scanHistoryRepository = it }
+        }
+
+    fun preferences(): AppPreferences = preferences
+    fun coverCache(): CoverImageCache = coverCache
+
+    fun textRecognizer(): TextRecognizerWrapper = TextRecognizerWrapper()
+    fun barcodeScanner(): BarcodeScannerWrapper = BarcodeScannerWrapper()
+    fun confidenceScorer(): ConfidenceScorer = ConfidenceScorer()
+
+    fun recognitionEngine(wishlist: List<BookReference>): BookRecognitionEngine {
+        val matcher = WishlistMatcher(wishlist)
+        val pipeline = RecognitionPipeline(textRecognizer(), matcher, confidenceScorer())
+        return BookRecognitionEngine(pipeline)
+    }
+}

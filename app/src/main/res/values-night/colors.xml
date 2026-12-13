@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Brand palette (dark) -->
+    <color name="forest_green">#6FB07E</color>
+    <color name="forest_green_dark">#294E38</color>
+    <color name="warm_cream">#1E2420</color>
+    <color name="warm_amber">#E8C48E</color>
+    <color name="charcoal">#E8E3D8</color>
+    <color name="charcoal_light">#B9C0B8</color>
+
+    <!-- Recognition overlays -->
+    <color name="strong_match_green">#6BCF7E</color>
+    <color name="possible_match_amber">#E8C48E</color>
+    <color name="error_red">#E57373</color>
+
+    <!-- Surfaces -->
+    <color name="surface_cream">#2A2F2B</color>
+    <color name="divider_gray">#3D443F</color>
+    <color name="chip_bg">#233429</color>
+
+    <color name="white">#FFFFFF</color>
+    <color name="overlay_dim">#B3000000</color>
+    <color name="transparent">#00000000</color>
+</resources>

@@ -1,0 +1,69 @@
+<resources>
+    <string name="app_name">ShelfScout</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_discover">Discover</string>
+    <string name="nav_wishlist">Wishlist</string>
+    <string name="nav_scan">Scan</string>
+    <string name="nav_found">Found Books</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Home -->
+    <string name="home_title">Home</string>
+    <string name="home_wishlist">Wishlist</string>
+    <string name="home_found">Found</string>
+    <string name="home_looking">Still Looking</string>
+    <string name="home_recent">Recently Added</string>
+    <string name="home_live_scan">Live Scan</string>
+    <string name="home_photo_scan">Photo Scan</string>
+    <string name="home_search_books">Search Books</string>
+
+    <!-- Discover -->
+    <string name="discover_title">Discover</string>
+    <string name="search_hint">Search by title, author, ISBN or publisher</string>
+    <string name="search_placeholder">Open Library</string>
+    <string name="book_details">Book Details</string>
+    <string name="add_to_wishlist">Add to Wishlist</string>
+    <string name="added_to_wishlist">Added to wishlist</string>
+    <string name="editions">Editions</string>
+    <string name="no_results">No books found</string>
+    <string name="try_another_search">Try another search</string>
+
+    <!-- Wishlist -->
+    <string name="wishlist_title">Wishlist</string>
+    <string name="wishlist_empty">Your wishlist is empty</string>
+    <string name="wishlist_empty_sub">Discover books and add them here</string>
+    <string name="filter_author">Filter by author</string>
+    <string name="sort_date">Date Added</string>
+    <string name="sort_title">Title</string>
+    <string name="status_wishlist">Wishlist</string>
+    <string name="status_found">Found</string>
+    <string name="status_purchased">Purchased</string>
+    <string name="status_looking">Still Looking</string>
+    <string name="mark_found">Mark Found</string>
+    <string name="mark_purchased">Mark Purchased</string>
+    <string name="remove">Remove</string>
+    <string name="notes">Notes</string>
+
+    <!-- Scan -->
+    <string name="scan_title">Scan</string>
+    <string name="live_scan">Live Scan</string>
+    <string name="photo_scan">Photo Scan</string>
+    <string name="capture_photo">Capture Photo</string>
+    <string name="scanning">Scanning…</string>
+    <string name="no_matches">No matches found</string>
+    <string name="matches_found">matches found</string>
+    <string name="permission_camera">Camera permission required to scan</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_storage">Storage</string>
+    <string name="settings_clear_cache">Clear Cached Images</string>
+    <string name="settings_backup">Local Backup &amp; Restore</string>
+    <string name="settings_scanner">Scanner Performance</string>
+    <string name="settings_permissions">Camera Permissions</string>
+    <string name="settings_about">About &amp; Privacy</string>
+    <string name="privacy_title">Privacy</string>
+    <string name="privacy_body">ShelfScout works offline. Your wishlist, scans and photos never leave your device. The only network use is searching public book catalogues and downloading cover images you choose.</string>
+</resources>

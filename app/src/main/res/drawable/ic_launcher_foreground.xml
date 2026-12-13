@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- book shadow -->
+    <path
+        android:fillColor="#33000000"
+        android:pathData="M54,80 C46,75 36,75 27,78 L27,76 C36,73 46,73 54,78 C62,73 72,73 81,76 L81,78 C72,75 62,75 54,80 Z" />
+    <!-- left page -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M54,77 L54,53 C46,48 36,48 28,51 L28,75 C36,72 46,72 54,77 Z" />
+    <!-- right page (slightly shaded) -->
+    <path
+        android:fillColor="#FFE3F1CC"
+        android:pathData="M54,77 L54,53 C62,48 72,48 80,51 L80,75 C72,72 62,72 54,77 Z" />
+    <!-- page lines -->
+    <path
+        android:strokeColor="#FFB5CF93"
+        android:strokeWidth="1.2"
+        android:strokeLineCap="round"
+        android:pathData="M34,58 C39,57 44,57 49,59 M34,64 C39,63 44,63 49,65 M59,59 C64,57 69,57 74,58 M59,65 C64,63 69,63 74,64" />
+    <!-- map pin -->
+    <path
+        android:fillColor="#FFD7FF8A"
+        android:pathData="M54,56 C54,56 41,43 41,33 C41,25.8 46.8,20 54,20 C61.2,20 67,25.8 67,33 C67,43 54,56 54,56 Z" />
+    <path
+        android:fillColor="#FF2F5A12"
+        android:pathData="M54,28 A5,5 0 1,1 53.99,28 Z" />
+</vector>

@@ -1,0 +1,19 @@
+# Gradle / build output
+.gradle/
+build/
+*/build/
+captures/
+.cxx/
+*.apk
+*.aab
+
+# Machine-specific
+local.properties
+.idea/
+*.iml
+.DS_Store
+
+# Keystores and secrets
+*.jks
+*.keystore
+.env

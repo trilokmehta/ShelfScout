@@ -1,0 +1,149 @@
+package com.shelfscout.ui.home
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Book
+import androidx.compose.material.icons.filled.Camera
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.ShoppingCart
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.shelfscout.theme.PossibleMatchAmber
+import com.shelfscout.theme.StrongMatchGreen
+import com.shelfscout.ui.common.BookCover
+import com.shelfscout.ui.common.EmptyState
+import com.shelfscout.ui.common.ScreenHeader
+import com.shelfscout.ui.common.SectionTitle
+import com.shelfscout.ui.common.StatTile
+import com.shelfscout.ui.common.StatusPill
+
+@Composable
+fun HomeScreen(
+    onFoundSelected: () -> Unit,
+    onSettingsSelected: () -> Unit,
+    onScan: () -> Unit,
+    onDiscover: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val viewModel = viewModel<HomeViewModel>()
+    val items by viewModel.wishlistItems.collectAsStateWithLifecycle()
+
+    LaunchedEffect(Unit) { viewModel.load() }
+
+    Column(modifier = modifier.fillMaxSize()) {
+        ScreenHeader(
+            title = "ShelfScout",
+            subtitle = "Find the books you're hunting for",
+            actions = {
+                IconButton(onClick = onFoundSelected) { Icon(Icons.Filled.Folder, contentDescription = "Found books") }
+                IconButton(onClick = onSettingsSelected) { Icon(Icons.Filled.Settings, contentDescription = "Settings") }
+            }
+        )
+        LazyColumn(contentPadding = PaddingValues(bottom = 24.dp)) {
+            item {
+                Surface(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                    shape = RoundedCornerShape(24.dp),
+                    color = MaterialTheme.colorScheme.primary
+                ) {
+                    Column(Modifier.padding(20.dp)) {
+                        Text("At a bookshop?", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onPrimary)
+                        Text(
+                            "Point your camera at a shelf and ShelfScout highlights books from your wishlist.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.9f),
+                            modifier = Modifier.padding(top = 4.dp, bottom = 16.dp)
+                        )
+                        Row {
+                            Button(
+                                modifier = Modifier.weight(1f),
+                                onClick = onScan,
+                                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.onPrimary, contentColor = MaterialTheme.colorScheme.primary)
+                            ) {
+                                Icon(Icons.Filled.Camera, contentDescription = null)
+                                Spacer(Modifier.width(8.dp))
+                                Text("Scan", maxLines = 1)
+                            }
+                            Spacer(Modifier.width(8.dp))
+                            OutlinedButton(
+                                modifier = Modifier.weight(1f),
+                                onClick = onDiscover,
+                                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onPrimary)
+                            ) {
+                                Icon(Icons.Filled.Search, contentDescription = null)
+                                Spacer(Modifier.width(8.dp))
+                                Text("Find books", maxLines = 1)
+                            }
+                        }
+                    }
+                }
+            }
+            item {
+                Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        StatTile("Wishlist", items.count { it.status == "wishlist" }, Icons.Filled.Book, MaterialTheme.colorScheme.primary, Modifier.weight(1f))
+                        StatTile("Found", items.count { it.status == "found" }, Icons.Filled.CheckCircle, StrongMatchGreen, Modifier.weight(1f))
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        StatTile("Still looking", items.count { it.status == "looking" }, Icons.Filled.Visibility, PossibleMatchAmber, Modifier.weight(1f))
+                        StatTile("Purchased", items.count { it.status == "purchased" }, Icons.Filled.ShoppingCart, MaterialTheme.colorScheme.tertiary, Modifier.weight(1f))
+                    }
+                }
+            }
+            item { SectionTitle("Recently added") }
+            if (items.isEmpty()) {
+                item {
+                    EmptyState(Icons.Filled.Book, "Your wishlist is empty", "Search for a book in Discover and add it to start hunting.")
+                }
+            } else {
+                items(items.sortedByDescending { it.addedAt }.take(5), key = { it.entryId }) { book ->
+                    Surface(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+                        shape = RoundedCornerShape(16.dp),
+                        color = MaterialTheme.colorScheme.surface,
+                        shadowElevation = 1.dp
+                    ) {
+                        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                            BookCover(book.coverLocalPath)
+                            Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+                                Text(book.title, style = MaterialTheme.typography.titleMedium, maxLines = 2)
+                                Text(book.authors.joinToString(", "), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                            }
+                            StatusPill(book.status)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
