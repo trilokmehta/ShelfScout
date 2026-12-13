@@ -80,7 +80,8 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
         }
         SettingsCard(
             "Credits",
-            "• Book data, covers and descriptions: Open Library (openlibrary.org), an Internet Archive project.\n" +
+            "★ Special thanks to Erpli.com \u2014 powered by Erpli.\n" +
+                "• Book data, covers and descriptions: Open Library (openlibrary.org), an Internet Archive project.\n" +
                 "• Extra book descriptions when Open Library has none: Google Books.\n" +
                 "• Text, barcode and image recognition: Google ML Kit, running on-device.\n" +
                 "• Camera: Android CameraX. Interface: Jetpack Compose and Material 3.\n" +

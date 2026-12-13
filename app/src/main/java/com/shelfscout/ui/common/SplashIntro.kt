@@ -72,6 +72,7 @@ fun SplashIntro(content: @Composable () -> Unit) {
                         "ShelfScout", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onPrimary,
                         modifier = Modifier.padding(top = 20.dp).alpha(text.value).graphicsLayer { translationY = (1f - text.value) * 24f }
                     )
+                    Text("Powered by Erpli", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.85f), modifier = Modifier.padding(top = 14.dp).alpha(text.value))
                     Text("Version $version", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.7f), modifier = Modifier.padding(top = 6.dp).alpha(text.value))
                 }
             }

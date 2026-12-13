@@ -6,6 +6,8 @@
 
 **Point your camera at a bookshelf. Find the books you're hunting for.**
 
+**Powered by [Erpli](https://erpli.com)**
+
 An offline-first Android app that spots the titles on your wishlist in a live camera view, in a photo, or by barcode, so you never walk out of a bookshop wondering whether you missed one.
 
 ![Platform](https://img.shields.io/badge/platform-Android%207.0%2B-3DDC84?logo=android&logoColor=white)
@@ -130,3 +132,10 @@ From the command line:
 <div align="center">
 <sub>Built with Kotlin and Jetpack Compose. Book data and covers courtesy of <a href="https://openlibrary.org">Open Library</a>.</sub>
 </div>
+
+## Credits
+
+- **Special thanks to [Erpli.com](https://erpli.com): powered by Erpli.**
+- Book data and covers: [Open Library](https://openlibrary.org), an Internet Archive project.
+- Extra descriptions: Google Books.
+- On-device recognition: Google ML Kit.
