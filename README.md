@@ -26,6 +26,7 @@ An offline-first Android app that spots the titles on your wishlist in a live ca
     <td align="center"><img src="docs/screenshots/home.png" width="240" alt="Home dashboard" /><br /><sub><b>Home</b><br />Your hunt at a glance</sub></td>
     <td align="center"><img src="docs/screenshots/discover.png" width="240" alt="Discover books" /><br /><sub><b>Discover</b><br />Search Open Library, add in one tap</sub></td>
     <td align="center"><img src="docs/screenshots/wishlist.png" width="240" alt="Wishlist" /><br /><sub><b>Wishlist</b><br />Track what you're still looking for</sub></td>
+    <td align="center"><img src="docs/screenshots/trending.png" width="240" alt="Trending shelves" /><br /><sub><b>Trending</b><br />Store-style shelves by genre and mood</sub></td>
   </tr>
 </table>
 </div>

@@ -1,19 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="256" height="256">
   <defs>
-    <linearGradient id="bg" gradientUnits="userSpaceOnUse" x1="20" y1="0" x2="88" y2="108">
-      <stop offset="0" stop-color="#7CB342"/>
-      <stop offset="1" stop-color="#33691E"/>
+    <linearGradient id="bg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="108" y2="108">
+      <stop offset="0" stop-color="#24581A"/>
+      <stop offset="1" stop-color="#0C2008"/>
     </linearGradient>
     <clipPath id="r"><rect width="108" height="108" rx="26"/></clipPath>
   </defs>
   <g clip-path="url(#r)">
     <rect width="108" height="108" fill="url(#bg)"/>
-    <path fill="#fff" fill-opacity="0.13" d="M-10,-10 L70,-10 C40,20 20,50 -10,70 Z"/>
+    <circle cx="54" cy="54" r="46" fill="#B6F06A" fill-opacity="0.08"/>
   </g>
-  <path fill="#000" fill-opacity="0.2" d="M54,80 C46,75 36,75 27,78 L27,76 C36,73 46,73 54,78 C62,73 72,73 81,76 L81,78 C72,75 62,75 54,80 Z"/>
-  <path fill="#fff" d="M54,77 L54,53 C46,48 36,48 28,51 L28,75 C36,72 46,72 54,77 Z"/>
-  <path fill="#E3F1CC" d="M54,77 L54,53 C62,48 72,48 80,51 L80,75 C72,72 62,72 54,77 Z"/>
-  <path fill="none" stroke="#B5CF93" stroke-width="1.2" stroke-linecap="round" d="M34,58 C39,57 44,57 49,59 M34,64 C39,63 44,63 49,65 M59,59 C64,57 69,57 74,58 M59,65 C64,63 69,63 74,64"/>
-  <path fill="#D7FF8A" d="M54,56 C54,56 41,43 41,33 C41,25.8 46.8,20 54,20 C61.2,20 67,25.8 67,33 C67,43 54,56 54,56 Z"/>
-  <circle cx="54" cy="33" r="5" fill="#2F5A12"/>
+  <path fill="none" stroke="#B6F06A" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" d="M29,38 L29,31 Q29,29 31,29 L38,29 M70,29 L77,29 Q79,29 79,31 L79,38 M79,70 L79,77 Q79,79 77,79 L70,79 M38,79 L31,79 Q29,79 29,77 L29,70"/>
+  <path fill="#E9F5DC" d="M35,43 h10 a2,2 0 0 1 2,2 v31 h-14 v-31 a2,2 0 0 1 2,-2 z"/>
+  <path fill="#B6F06A" d="M48,34 h12 a2,2 0 0 1 2,2 v40 h-16 v-40 a2,2 0 0 1 2,-2 z"/>
+  <path fill="#7FC24A" d="M64,46 h10 a2,2 0 0 1 2,2 v28 h-14 v-28 a2,2 0 0 1 2,-2 z"/>
+  <path fill="#24581A" d="M48,44 h14 v2.5 h-14 z M48,50 h14 v1.5 h-14 z M33,52 h13 v2 h-13 z"/>
+  <rect x="27.5" y="76" width="53" height="4" rx="1.5" fill="#fff"/>
 </svg>
