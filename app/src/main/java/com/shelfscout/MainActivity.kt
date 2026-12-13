@@ -24,7 +24,10 @@ class MainActivity : ComponentActivity() {
                 ThemeMode.Light -> false
                 ThemeMode.Dark -> true
             }
-            AppTheme(darkTheme = dark) { com.shelfscout.ui.common.SplashIntro { AppNavigator() } }
+            AppTheme(darkTheme = dark) {
+                com.shelfscout.ui.common.SplashIntro { AppNavigator() }
+                com.shelfscout.ui.common.UpdatePrompt()
+            }
         }
     }
 }
