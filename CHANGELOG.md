@@ -8,4 +8,5 @@ Every PR into `dev` adds one line under **Unreleased**. At release time, **Unrel
 ## [Unreleased]
 
 ### Added
+- Main guard: PRs into main must come from dev or hotfix/*
 - CI (build, tests, lint, secret scan), signed APK releases on tags, recognition unit tests, dev/main branch workflow with auto-merge
