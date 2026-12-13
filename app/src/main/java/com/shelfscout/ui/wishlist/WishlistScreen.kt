@@ -53,11 +53,13 @@ fun WishlistScreen(modifier: Modifier = Modifier) {
 
     LaunchedEffect(Unit) { viewModel.load() }
 
-    val filtered = items.filter { item ->
-        (query.isBlank() ||
-            item.title.contains(query, ignoreCase = true) ||
-            item.authors.joinToString(" ").contains(query, ignoreCase = true)) &&
-            (statusFilter == "all" || item.status == statusFilter)
+    val filtered = remember(items, query, statusFilter) {
+        items.filter { item ->
+            (query.isBlank() ||
+                item.title.contains(query, ignoreCase = true) ||
+                item.authors.joinToString(" ").contains(query, ignoreCase = true)) &&
+                (statusFilter == "all" || item.status == statusFilter)
+        }
     }
 
     Column(modifier = modifier.fillMaxSize()) {

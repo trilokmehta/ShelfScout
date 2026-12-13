@@ -20,9 +20,12 @@ class WishlistRepositoryImpl(
     override suspend fun getWishlistItemsByStatus(status: String): List<WishlistItem> =
         toItems(wishlistDao.getByStatus(status).first())
 
-    private suspend fun toItems(entries: List<WishlistEntry>): List<WishlistItem> =
-        entries.mapNotNull { entry ->
-            val book = bookDao.getById(entry.bookId) ?: return@mapNotNull null
+    private suspend fun toItems(entries: List<WishlistEntry>): List<WishlistItem> {
+        // one batched query instead of a lookup per entry (SQLite variable limit: chunk large lists)
+        val booksById = entries.map { it.bookId }.distinct().chunked(500)
+            .flatMap { bookDao.getByIds(it) }.associateBy { it.id }
+        return entries.mapNotNull { entry ->
+            val book = booksById[entry.bookId] ?: return@mapNotNull null
             WishlistItem(
                 entryId = entry.id,
                 bookId = entry.bookId,
@@ -36,6 +39,7 @@ class WishlistRepositoryImpl(
                 notes = entry.notes
             )
         }
+    }
 
     override suspend fun addBookToWishlist(bookId: Long, status: String, notes: String?): Long {
         wishlistDao.getByBookId(bookId)?.let { return it.id }

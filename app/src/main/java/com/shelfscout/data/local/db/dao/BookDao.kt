@@ -20,6 +20,9 @@ interface BookDao {
     @Query("SELECT * FROM books WHERE id = :id")
     suspend fun getById(id: Long): Book?
 
+    @Query("SELECT * FROM books WHERE id IN (:ids)")
+    suspend fun getByIds(ids: List<Long>): List<Book>
+
     @Query("SELECT * FROM books WHERE provider_id = :providerId LIMIT 1")
     suspend fun getByProviderId(providerId: String): Book?
 

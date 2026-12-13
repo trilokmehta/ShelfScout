@@ -53,13 +53,7 @@ class ScanViewModel : ViewModel() {
                 coverPath = item.coverLocalPath
             )
         }
-        engine = BookRecognitionEngine(
-            RecognitionPipeline(
-                ServiceLocator.textRecognizer(),
-                WishlistMatcher(currentRefs),
-                ServiceLocator.confidenceScorer()
-            )
-        )
+        engine = ServiceLocator.recognitionEngine(currentRefs)
     }
 
     private val _uiState = MutableStateFlow(ScanUiState())
@@ -122,13 +116,7 @@ class ScanViewModel : ViewModel() {
     }
 
     private fun buildEngine(): BookRecognitionEngine {
-        val eng = BookRecognitionEngine(
-            RecognitionPipeline(
-                ServiceLocator.textRecognizer(),
-                WishlistMatcher(currentRefs),
-                ServiceLocator.confidenceScorer()
-            )
-        )
+        val eng = ServiceLocator.recognitionEngine(currentRefs)
         engine = eng
         return eng
     }

@@ -20,6 +20,7 @@ import com.shelfscout.data.repository.ScanHistoryRepository
 import com.shelfscout.data.repository.WishlistRepository
 import com.shelfscout.recognition.engine.BookRecognitionEngine
 import com.shelfscout.recognition.model.BookReference
+import com.shelfscout.recognition.match.CoverMatcher
 import com.shelfscout.recognition.match.WishlistMatcher
 import com.shelfscout.recognition.ocr.TextRecognizerWrapper
 import com.shelfscout.recognition.pipeline.RecognitionPipeline
@@ -82,13 +83,20 @@ object ServiceLocator {
     fun preferences(): AppPreferences = preferences
     fun coverCache(): CoverImageCache = coverCache
 
-    fun textRecognizer(): TextRecognizerWrapper = TextRecognizerWrapper()
-    fun barcodeScanner(): BarcodeScannerWrapper = BarcodeScannerWrapper()
-    fun confidenceScorer(): ConfidenceScorer = ConfidenceScorer()
+    // Heavy objects (ML Kit clients, OpenCV cover-feature cache) are created once and reused.
+    private val textRecognizer by lazy { TextRecognizerWrapper() }
+    private val barcodeScanner by lazy { BarcodeScannerWrapper() }
+    private val coverMatcher by lazy { CoverMatcher() }
+    private val confidenceScorer by lazy { ConfidenceScorer() }
+
+    fun textRecognizer(): TextRecognizerWrapper = textRecognizer
+    fun barcodeScanner(): BarcodeScannerWrapper = barcodeScanner
+    fun coverMatcher(): CoverMatcher = coverMatcher
+    fun confidenceScorer(): ConfidenceScorer = confidenceScorer
 
     fun recognitionEngine(wishlist: List<BookReference>): BookRecognitionEngine {
         val matcher = WishlistMatcher(wishlist)
-        val pipeline = RecognitionPipeline(textRecognizer(), matcher, confidenceScorer())
+        val pipeline = RecognitionPipeline(textRecognizer(), matcher, confidenceScorer(), barcodeScanner(), coverMatcher())
         return BookRecognitionEngine(pipeline)
     }
 }

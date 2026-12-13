@@ -10,6 +10,9 @@ import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 import com.shelfscout.recognition.model.OcrResult
 import com.shelfscout.recognition.model.TextBox
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
 
@@ -31,23 +34,32 @@ class TextRecognizerWrapper {
     }
 
     private suspend fun recognizeUpright(bitmap: Bitmap): OcrResult {
-        val boxes = mutableListOf<TextBox>()
-        val text = StringBuilder()
-        for (angle in intArrayOf(0, 90, 270)) {
-            val img = if (angle == 0) bitmap else rotate(bitmap, angle)
-            val result = recognizer.process(InputImage.fromBitmap(img, 0)).await()
-            val w = img.width.toFloat()
-            val h = img.height.toFloat()
-            text.append(result.text).append('\n')
-            for (block in result.textBlocks) {
-                for (line in block.lines) {
-                    val b = line.boundingBox ?: continue
-                    boxes += toUpright(angle, b.left / w, b.top / h, b.right / w, b.bottom / h, line.text)
+        // Read the three orientations concurrently; each returns its own boxes and text.
+        val passes = coroutineScope {
+            intArrayOf(0, 90, 270).map { angle ->
+                async {
+                    val img = if (angle == 0) bitmap else rotate(bitmap, angle)
+                    try {
+                        val result = recognizer.process(InputImage.fromBitmap(img, 0)).await()
+                        val w = img.width.toFloat()
+                        val h = img.height.toFloat()
+                        val found = ArrayList<TextBox>()
+                        for (block in result.textBlocks) {
+                            for (line in block.lines) {
+                                val b = line.boundingBox ?: continue
+                                found += toUpright(angle, b.left / w, b.top / h, b.right / w, b.bottom / h, line.text)
+                            }
+                        }
+                        found to result.text
+                    } finally {
+                        if (img !== bitmap) img.recycle()
+                    }
                 }
-            }
-            if (img !== bitmap) img.recycle()
+            }.awaitAll()
         }
-        return OcrResult(textBoxes = boxes, fullText = text.toString())
+        val boxes = passes.flatMap { it.first }
+        val text = passes.joinToString("\n") { it.second }
+        return OcrResult(textBoxes = boxes, fullText = text)
     }
 
     /** Maps a box found in an image rotated clockwise by [angle] back to the upright image. */

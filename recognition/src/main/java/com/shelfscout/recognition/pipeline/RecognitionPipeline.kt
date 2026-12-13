@@ -14,6 +14,8 @@ import com.shelfscout.recognition.ocr.TextRecognizerWrapper
 import com.shelfscout.recognition.preprocess.ImagePreprocessor
 import com.shelfscout.recognition.score.ConfidenceScorer
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
 
 /**
@@ -29,15 +31,20 @@ class RecognitionPipeline(
 ) {
     suspend fun process(bitmap: Bitmap, wishlist: List<BookReference>): List<MatchResult> {
         val processed = ImagePreprocessor.preprocess(bitmap)
-        val results = mutableListOf<MatchResult>()
 
-        // 1. barcode
-        runCatching { barcodeScanner.scan(processed) }.getOrNull()?.let { results += IsbnMatcher.match(it, wishlist) }
-        // 2. cover image
-        runCatching { withContext(Dispatchers.Default) { coverMatcher.match(processed, wishlist) } }.getOrNull()?.let { results += it }
-        // 3. title / author text
-        runCatching { textRecognizer.recognize(processed) }.getOrNull()?.let { ocr ->
-            results += matcher.findMatches(ocr.textBoxes, wishlist)
+        // The three recognisers are independent, so run them concurrently instead of one after another.
+        val results = coroutineScope {
+            val barcode = async {
+                runCatching { barcodeScanner.scan(processed) }.getOrNull()?.let { IsbnMatcher.match(it, wishlist) }.orEmpty()
+            }
+            val cover = async(Dispatchers.Default) {
+                runCatching { coverMatcher.match(processed, wishlist) }.getOrNull().orEmpty()
+            }
+            val text = async {
+                runCatching { textRecognizer.recognize(processed) }.getOrNull()
+                    ?.let { matcher.findMatches(it.textBoxes, wishlist) }.orEmpty()
+            }
+            barcode.await() + cover.await() + text.await()
         }
         return merge(results)
     }

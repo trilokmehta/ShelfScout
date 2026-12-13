@@ -28,6 +28,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -148,6 +150,7 @@ fun ResultSheet(
     onClear: (() -> Unit)? = null,
     footer: @Composable () -> Unit = {}
 ) {
+    var collapsed by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
@@ -155,9 +158,23 @@ fun ResultSheet(
         shadowElevation = 12.dp
     ) {
         Column(Modifier.padding(horizontal = 16.dp).padding(top = 10.dp, bottom = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Box(Modifier.width(40.dp).height(4.dp).clip(RoundedCornerShape(50)).background(MaterialTheme.colorScheme.outline))
-            Spacer(Modifier.height(12.dp))
-            if (matches.isEmpty()) {
+            // tap the handle to minimise / expand the list
+            Box(
+                Modifier.clip(RoundedCornerShape(50)).clickable { collapsed = !collapsed }.padding(vertical = 6.dp, horizontal = 40.dp)
+            ) {
+                Box(Modifier.width(40.dp).height(4.dp).clip(RoundedCornerShape(50)).background(MaterialTheme.colorScheme.outline))
+            }
+            Spacer(Modifier.height(6.dp))
+            if (collapsed) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        if (matches.isEmpty()) "Scan results" else heading,
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.weight(1f)
+                    )
+                    androidx.compose.material3.TextButton(onClick = { collapsed = false }) { Text("Show") }
+                }
+            } else if (matches.isEmpty()) {
                 Text(idleHint, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
                 Spacer(Modifier.height(10.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -171,6 +188,7 @@ fun ResultSheet(
                     if (onClear != null) {
                         androidx.compose.material3.TextButton(onClick = onClear) { Text("Clear list") }
                     }
+                    androidx.compose.material3.TextButton(onClick = { collapsed = true }) { Text("Hide") }
                 }
                 Spacer(Modifier.height(8.dp))
                 Column(
@@ -178,7 +196,7 @@ fun ResultSheet(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) { matches.forEach { MatchCard(it, coverFor(it.bookId)) } }
             }
-            footer()
+            if (!collapsed) footer()
         }
     }
 }
