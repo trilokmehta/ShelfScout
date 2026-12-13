@@ -1,0 +1,30 @@
+{
+  "base_branch": "main",
+  "small_diff_lines": 300,
+  "chunk_max_lines": 2000,
+  "max_parallel": 4,
+  "worker_timeout_sec": 600,
+  "worker_args": {
+    "claude": ["--tools", "Read,Grep,Glob", "--strict-mcp-config"],
+    "gemini": [],
+    "codex": []
+  },
+  "retry_wait_sec": 5,
+  "default_cli": "auto",
+  "tiers": {
+    "cheap":  { "claude": "haiku",  "gemini": "gemini-2.5-flash", "codex": "gpt-5-codex-mini" },
+    "strong": { "claude": "sonnet", "gemini": "gemini-2.5-pro",   "codex": "gpt-5-codex" }
+  },
+  "high_risk_paths": [
+    "auth", "login", "session", "token", "payment", "billing", "checkout",
+    "api/", "routes", "controller", "handler", "db/", "migration", "sql", "security", "crypto"
+  ],
+  "exclude": [
+    "*.lock", "package-lock.json", "pnpm-lock.yaml", "yarn.lock", "poetry.lock",
+    "**/node_modules/*", "dist/*", "build/*", ".next/*", "out/*", "coverage/*", "vendor/*", "**/__pycache__/*", "**/.venv/*",
+    "*.min.js", "*.map", "*.svg", "*.png", "*.jpg", "*.jpeg", "*.gif", "*.ico", "*.webp",
+    "*.pdf", "*.mp4", "*.zip", "*.woff", "*.woff2", "*.ttf",
+    ".ai-review/*", ".claude/*", ".gemini/*", ".agents/*", ".agent/*", ".codex/*"
+  ],
+  "auto_fix_severity": ["critical", "major"]
+}

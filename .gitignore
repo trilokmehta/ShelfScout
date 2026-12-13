@@ -17,3 +17,6 @@ local.properties
 *.jks
 *.keystore
 .env
+
+# ai-review run output
+.ai-review/results/

@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Review findings returned by one worker for one chunk",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": ["file", "line", "severity", "category", "summary"],
+    "properties": {
+      "file":       { "type": "string", "description": "Repo-relative path" },
+      "line":       { "type": "integer", "minimum": 1, "description": "Line in the NEW version of the file" },
+      "end_line":   { "type": "integer", "minimum": 1 },
+      "severity":   { "enum": ["critical", "major", "minor", "nit"] },
+      "category":   { "enum": ["bug", "security", "performance", "error-handling", "concurrency", "data", "api", "test", "style", "maintainability", "docs"] },
+      "summary":    { "type": "string", "description": "One sentence: what is wrong" },
+      "why":        { "type": "string", "description": "Concrete input or state that triggers it" },
+      "suggestion": { "type": "string", "description": "How to fix, or a small replacement snippet" }
+    },
+    "additionalProperties": false
+  }
+}
