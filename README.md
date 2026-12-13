@@ -23,10 +23,17 @@ An offline-first Android app that spots the titles on your wishlist in a live ca
 <div align="center">
 <table>
   <tr>
-    <td align="center"><img src="docs/screenshots/home.png" width="240" alt="Home dashboard" /><br /><sub><b>Home</b><br />Your hunt at a glance</sub></td>
-    <td align="center"><img src="docs/screenshots/discover.png" width="240" alt="Discover books" /><br /><sub><b>Discover</b><br />Search Open Library, add in one tap</sub></td>
-    <td align="center"><img src="docs/screenshots/wishlist.png" width="240" alt="Wishlist" /><br /><sub><b>Wishlist</b><br />Track what you're still looking for</sub></td>
-    <td align="center"><img src="docs/screenshots/trending.png" width="240" alt="Trending shelves" /><br /><sub><b>Trending</b><br />Store-style shelves by genre and mood</sub></td>
+    <td align="center"><img src="docs/screenshots/home.png" width="200" alt="Home dashboard" /><br /><sub><b>Home</b><br />Your hunt at a glance</sub></td>
+    <td align="center"><img src="docs/screenshots/discover.png" width="200" alt="Discover books" /><br /><sub><b>Discover</b><br />Search Open Library, add in one tap</sub></td>
+    <td align="center"><img src="docs/screenshots/trending.png" width="200" alt="Trending" /><br /><sub><b>Trending</b><br />Today's most-opened books</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/trending-shelves.png" width="200" alt="Genre and mood shelves" /><br /><sub><b>Browse shelves</b><br />Store-style genre and mood rows</sub></td>
+    <td align="center"><img src="docs/screenshots/wishlist.png" width="200" alt="Wishlist" /><br /><sub><b>Wishlist</b><br />Track what you're still looking for</sub></td>
+    <td align="center"><img src="docs/screenshots/details.png" width="200" alt="Book details" /><br /><sub><b>Book details</b><br />Descriptions, ratings, editions, links</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/scan.png" width="200" alt="Live scanner" /><br /><sub><b>Scan</b><br />Point at a shelf, matches light up</sub></td>
   </tr>
 </table>
 </div>
