@@ -1,5 +1,6 @@
 package com.shelfscout.ui.common
 
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.foundation.background
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.foundation.layout.width
@@ -40,6 +41,23 @@ import com.shelfscout.theme.PossibleMatchAmber
 import com.shelfscout.theme.StrongMatchGreen
 import java.io.File
 
+/** Opens Settings; null on the Settings screen itself (no gear shown there). */
+val LocalOpenSettings = androidx.compose.runtime.compositionLocalOf<(() -> Unit)?> { null }
+
+/** Round settings button that sits in every screen's header. */
+@Composable
+fun SettingsGear(modifier: Modifier = Modifier, onDark: Boolean = false) {
+    val open = LocalOpenSettings.current ?: return
+    Box(
+        modifier.size(44.dp).clip(androidx.compose.foundation.shape.CircleShape)
+            .background(if (onDark) Color(0xAA101410) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f))
+            .clickable(onClick = open),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(Icons.Filled.Settings, contentDescription = "Settings", tint = if (onDark) Color.White else MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
 /** Big page title used at the top of every screen. */
 @Composable
 fun ScreenHeader(title: String, subtitle: String? = null, illustration: (@Composable () -> Unit)? = null, actions: @Composable () -> Unit = {}) {
@@ -55,6 +73,8 @@ fun ScreenHeader(title: String, subtitle: String? = null, illustration: (@Compos
         }
         illustration?.invoke()
         actions()
+        Spacer(Modifier.width(8.dp))
+        SettingsGear()
     }
 }
 

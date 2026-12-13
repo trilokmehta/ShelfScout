@@ -1,5 +1,7 @@
 package com.shelfscout.ui.wishlist
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.background
 import com.shelfscout.ui.common.LocalOpenBookDetails
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -78,8 +80,29 @@ fun WishlistScreen(modifier: Modifier = Modifier) {
         }
     }
 
+    var showFound by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     Column(modifier = modifier.fillMaxSize()) {
         ScreenHeader("Wishlist", "${items.size} book${if (items.size == 1) "" else "s"}", illustration = { WishlistIllustration(size = 60.dp) })
+        Row(
+            Modifier.padding(horizontal = 16.dp, vertical = 4.dp).fillMaxWidth().clip(RoundedCornerShape(50)).background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)).padding(4.dp)
+        ) {
+            listOf("My wishlist" to false, "Found books" to true).forEach { (label, found) ->
+                val on = showFound == found
+                Box(
+                    Modifier.weight(1f).clip(RoundedCornerShape(50))
+                        .background(if (on) MaterialTheme.colorScheme.primary else androidx.compose.ui.graphics.Color.Transparent)
+                        .clickable { showFound = found }.padding(vertical = 10.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(label, style = MaterialTheme.typography.labelLarge, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                        color = if (on) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        }
+        if (showFound) {
+            com.shelfscout.ui.found.FoundScreen(Modifier.weight(1f), showHeader = false)
+            return@Column
+        }
         OutlinedTextField(
             value = query,
             onValueChange = { query = it },

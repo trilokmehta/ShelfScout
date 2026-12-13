@@ -30,13 +30,13 @@ import java.text.DateFormat
 import java.util.Date
 
 @Composable
-fun FoundScreen(modifier: Modifier = Modifier) {
+fun FoundScreen(modifier: Modifier = Modifier, showHeader: Boolean = true) {
     val viewModel = viewModel<FoundViewModel>()
     val records by viewModel.records.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { viewModel.load() }
 
     Column(modifier = modifier.fillMaxSize()) {
-        ScreenHeader("Found books", "Books you've spotted on a shelf")
+        if (showHeader) ScreenHeader("Found books", "Books you've spotted on a shelf")
         if (records.isEmpty()) {
             EmptyState(Icons.Filled.CheckCircle, "Nothing found yet", "Books detected by the scanner, or marked found in your wishlist, show up here.")
         } else {

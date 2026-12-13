@@ -77,15 +77,7 @@ fun HomeScreen(
         ScreenHeader(
             title = "ShelfScout",
             subtitle = "Find the books you're hunting for",
-            illustration = { ShelfIllustration(size = 60.dp) },
-            actions = {
-                HeaderMenu(
-                    items = listOf(
-                        HeaderMenuItem(Icons.Filled.Folder, "Found books", "Books you've spotted", onFoundSelected),
-                        HeaderMenuItem(Icons.Filled.Settings, "Settings", "Scanning, theme & more", onSettingsSelected)
-                    )
-                )
-            }
+            illustration = { ShelfIllustration(size = 60.dp) }
         )
         LazyColumn(contentPadding = PaddingValues(bottom = 24.dp)) {
             item {

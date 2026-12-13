@@ -32,6 +32,9 @@ fun ScanScreen(modifier: Modifier = Modifier) {
             onSelect = { selected = it; viewModel.setMode(if (it == 0) ScanMode.Live else ScanMode.Photo) },
             modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 8.dp)
         )
+        com.shelfscout.ui.common.SettingsGear(
+            Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(top = 4.dp, end = 12.dp), onDark = true
+        )
     }
 }
 

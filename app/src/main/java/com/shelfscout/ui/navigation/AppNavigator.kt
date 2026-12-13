@@ -67,9 +67,9 @@ private data class NavItem(val route: String, val label: String, val icon: Image
 private val navItems = listOf(
     NavItem(Screen.Home, "Home", Icons.Outlined.Home, Icons.Filled.Home),
     NavItem(Screen.Discover, "Discover", Icons.Outlined.Search, Icons.Filled.Search),
+    NavItem(Screen.Scan, "Scan", Icons.Outlined.CameraAlt, Icons.Filled.CameraAlt),
     NavItem(Screen.Trending, "Trending", Icons.Outlined.LocalFireDepartment, Icons.Filled.LocalFireDepartment),
-    NavItem(Screen.Wishlist, "Wishlist", Icons.Outlined.BookmarkBorder, Icons.Filled.Bookmark),
-    NavItem(Screen.Scan, "Scan", Icons.Outlined.CameraAlt, Icons.Filled.CameraAlt)
+    NavItem(Screen.Wishlist, "Wishlist", Icons.Outlined.BookmarkBorder, Icons.Filled.Bookmark)
 )
 
 @Composable
@@ -87,7 +87,7 @@ fun AppNavigator() {
                     androidx.compose.material3.HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                     NavigationBar(containerColor = Color.Transparent, tonalElevation = 0.dp, modifier = Modifier.padding(horizontal = 8.dp)) {
                         navItems.forEach { item ->
-                            val selected = currentRoute == item.route
+                            val selected = currentRoute == item.route || (item.route == Screen.Wishlist && currentRoute == Screen.Found)
                             NavigationBarItem(
                                 selected = selected,
                                 onClick = {
@@ -121,11 +121,14 @@ fun AppNavigator() {
         }
     ) { innerPadding ->
         val pad = Modifier.padding(bottom = innerPadding.calculateBottomPadding())
+        androidx.compose.runtime.CompositionLocalProvider(
+            com.shelfscout.ui.common.LocalOpenSettings provides (if (currentRoute == Screen.Settings) null else ({ navController.navigate(Screen.Settings) { launchSingleTop = true } }))
+        ) {
         com.shelfscout.ui.common.BookDetailsHost {
         NavHost(navController = navController, startDestination = Screen.Home) {
             composable(Screen.Home) {
                 HomeScreen(
-                    onFoundSelected = { navController.navigate(Screen.Found) },
+                    onFoundSelected = { navController.navigate(Screen.Wishlist) { launchSingleTop = true } },
                     onSettingsSelected = { navController.navigate(Screen.Settings) },
                     onScan = { navController.navigate(Screen.Scan) { launchSingleTop = true } },
                     onDiscover = { navController.navigate(Screen.Discover) { launchSingleTop = true } },
@@ -138,6 +141,7 @@ fun AppNavigator() {
             composable(Screen.Scan) { ScanScreen(modifier = pad) }
             composable(Screen.Found) { FoundScreen(modifier = pad) }
             composable(Screen.Settings) { SettingsScreen(modifier = pad) }
+        }
         }
         }
     }
