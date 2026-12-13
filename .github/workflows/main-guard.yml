@@ -1,0 +1,23 @@
+name: Main guard
+
+# main only receives releases (from dev) and urgent fixes (hotfix/*).
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  release-branch-guard:
+    name: Release branch guard
+    runs-on: ubuntu-latest
+    steps:
+      - name: Only dev or hotfix/* may merge into main
+        env:
+          HEAD: ${{ github.head_ref }}
+        run: |
+          case "$HEAD" in
+            dev|hotfix/*) echo "OK: $HEAD -> main" ;;
+            *) echo "::error::PRs into main must come from dev (release) or hotfix/*, not '$HEAD'. Open the PR into dev instead."; exit 1 ;;
+          esac
