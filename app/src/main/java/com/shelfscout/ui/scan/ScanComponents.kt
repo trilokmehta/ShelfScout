@@ -33,6 +33,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.gestures.detectTransformGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
@@ -214,3 +216,16 @@ private fun HintChip(icon: ImageVector, label: String) {
 
 @Composable
 fun GalleryIcon() = Icon(Icons.Filled.Image, contentDescription = null)
+
+/** Pinch to zoom the camera so books far away can be brought closer before scanning. */
+fun Modifier.pinchToZoom(camera: () -> androidx.camera.core.Camera?): Modifier =
+    this.pointerInput(Unit) {
+        detectTransformGestures { _, _, zoom, _ ->
+            val cam = camera() ?: return@detectTransformGestures
+            if (zoom != 1f) {
+                val state = cam.cameraInfo.zoomState.value ?: return@detectTransformGestures
+                val target = (state.zoomRatio * zoom).coerceIn(state.minZoomRatio, state.maxZoomRatio)
+                cam.cameraControl.setZoomRatio(target)
+            }
+        }
+    }

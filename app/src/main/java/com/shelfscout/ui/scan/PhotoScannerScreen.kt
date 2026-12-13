@@ -30,6 +30,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.FlashOn
 import androidx.compose.material.icons.filled.Image
+import androidx.compose.material.icons.filled.FlashOff
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -73,6 +74,8 @@ fun PhotoScannerScreen(modifier: Modifier = Modifier) {
     val scope = rememberCoroutineScope()
 
     var imageCapture by remember { mutableStateOf<ImageCapture?>(null) }
+    var camera by remember { mutableStateOf<androidx.camera.core.Camera?>(null) }
+    var torchOn by remember { mutableStateOf(false) }
     var cameraProvider by remember { mutableStateOf<ProcessCameraProvider?>(null) }
     var previewView by remember { mutableStateOf<PreviewView?>(null) }
     var hasPermission by remember {
@@ -85,6 +88,7 @@ fun PhotoScannerScreen(modifier: Modifier = Modifier) {
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { hasPermission = it }
 
     fun scan(bitmap: Bitmap) {
+        torchOn = false // the photo is already taken: switch the flashlight off to save battery while scanning
         scope.launch {
             processing = true
             try {
@@ -100,6 +104,7 @@ fun PhotoScannerScreen(modifier: Modifier = Modifier) {
 
     val galleryLauncher = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
         if (uri != null) {
+            torchOn = false
             scope.launch {
                 processing = true
                 val bmp = withContext(Dispatchers.IO) { decodeUri(context, uri) }
@@ -125,8 +130,9 @@ fun PhotoScannerScreen(modifier: Modifier = Modifier) {
         val capture = ImageCapture.Builder().setCaptureMode(ImageCapture.CAPTURE_MODE_MAXIMIZE_QUALITY).build()
         imageCapture = capture
         provider.unbindAll()
-        provider.bindToLifecycle(lifecycleOwner, CameraSelector.DEFAULT_BACK_CAMERA, preview, capture)
+        camera = provider.bindToLifecycle(lifecycleOwner, CameraSelector.DEFAULT_BACK_CAMERA, preview, capture)
     }
+    LaunchedEffect(torchOn, camera) { camera?.cameraControl?.enableTorch(torchOn) }
 
     fun takePhoto() {
         val capture = imageCapture ?: return
@@ -159,7 +165,7 @@ fun PhotoScannerScreen(modifier: Modifier = Modifier) {
         return
     }
 
-    Box(modifier.fillMaxSize()) {
+    Box(modifier.fillMaxSize().pinchToZoom { camera }) {
         val bmp = resultBitmap
         if (bmp != null) {
             Image(bitmap = bmp.asImageBitmap(), contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
@@ -204,7 +210,16 @@ fun PhotoScannerScreen(modifier: Modifier = Modifier) {
                         contentAlignment = Alignment.Center
                     ) { Box(Modifier.size(60.dp).clip(CircleShape).background(Color.White)) }
                 }
-                Box(Modifier.size(44.dp))
+                if (camera?.cameraInfo?.hasFlashUnit() != false) {
+                    GlassIconButton(
+                        icon = if (torchOn) Icons.Filled.FlashOn else Icons.Filled.FlashOff,
+                        description = "Flashlight",
+                        onClick = { torchOn = !torchOn },
+                        active = torchOn
+                    )
+                } else {
+                    Box(Modifier.size(44.dp))
+                }
             }
         }
         if (processing) {

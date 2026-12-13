@@ -31,7 +31,7 @@ class CoverMatcher {
     private val ready: Boolean = try { OpenCVLoader.initLocal() } catch (_: Throwable) { false }
     private val cache = HashMap<String, CoverFeatures?>()
     private val orbCover by lazy { ORB.create(700) }
-    private val orbFrame by lazy { ORB.create(1800) }
+    private val orbFrame by lazy { ORB.create(3000) }
 
     fun match(frame: Bitmap, books: List<BookReference>): List<MatchResult> {
         if (!ready) return emptyList()
@@ -45,7 +45,7 @@ class CoverMatcher {
         try {
             Utils.bitmapToMat(frame, frameMat)
             Imgproc.cvtColor(frameMat, gray, Imgproc.COLOR_RGBA2GRAY)
-            val scale = 960.0 / maxOf(gray.cols(), gray.rows())
+            val scale = 1440.0 / maxOf(gray.cols(), gray.rows())
             if (scale < 1.0) Imgproc.resize(gray, gray, Size(gray.cols() * scale, gray.rows() * scale))
             orbFrame.detectAndCompute(gray, Mat(), frameKp, frameDesc)
             if (frameDesc.empty() || frameDesc.rows() < 20) return emptyList()
@@ -79,7 +79,7 @@ class CoverMatcher {
             val m = pair.toArray()
             if (m.size >= 2 && m[0].distance < 0.75f * m[1].distance) good += m[0]
         }
-        if (good.size < 10) return null
+        if (good.size < 8) return null
 
         val coverKp = cover.keypoints.toArray()
         val src = MatOfPoint2f(*good.map { coverKp[it.queryIdx].pt }.toTypedArray())
@@ -88,7 +88,7 @@ class CoverMatcher {
         val h = Calib3d.findHomography(src, dst, Calib3d.RANSAC, 4.0, mask)
         if (h.empty()) return null
         val inliers = org.opencv.core.Core.countNonZero(mask)
-        if (inliers < 9) return null
+        if (inliers < 8) return null
 
         // project cover corners into the frame to get a plausible quadrilateral
         val corners = MatOfPoint2f(
@@ -103,7 +103,7 @@ class CoverMatcher {
         val w = xs.max() - xs.min()
         val ht = ys.max() - ys.min()
         // reject degenerate / absurd projections
-        if (w < fw * 0.05 || ht < fh * 0.05 || w > fw * 1.6 || ht > fh * 1.6) return null
+        if (w < fw * 0.03 || ht < fh * 0.03 || w > fw * 1.6 || ht > fh * 1.6) return null
 
         val confidence = minOf(99f, 40f + inliers * 3f)
         val level = if (confidence >= 80f) MatchLevel.Strong else if (confidence >= 55f) MatchLevel.Possible else return null
@@ -114,7 +114,26 @@ class CoverMatcher {
             right = (xs.max() / fw).toFloat().coerceIn(0f, 1f),
             bottom = (ys.max() / fh).toFloat().coerceIn(0f, 1f)
         )
-        return MatchResult(book.id, book.title, book.authors, confidence, level, listOf(box), "cover")
+        // keep the true (rotated) outline when the projection is a sane convex quadrilateral
+        val quad = FloatArray(8) { i ->
+            val p = pts[i / 2]
+            (if (i % 2 == 0) p.x / fw else p.y / fh).toFloat()
+        }
+        return MatchResult(book.id, book.title, book.authors, confidence, level, listOf(box), "cover", quad.takeIf { isConvex(it) })
+    }
+
+    private fun isConvex(q: FloatArray): Boolean {
+        var sign = 0
+        for (i in 0 until 4) {
+            val j = (i + 1) % 4
+            val k = (i + 2) % 4
+            val cross = (q[2 * j] - q[2 * i]) * (q[2 * k + 1] - q[2 * j + 1]) -
+                (q[2 * j + 1] - q[2 * i + 1]) * (q[2 * k] - q[2 * j])
+            val s = if (cross > 0) 1 else if (cross < 0) -1 else 0
+            if (s == 0) return false
+            if (sign == 0) sign = s else if (s != sign) return false
+        }
+        return true
     }
 
     private fun featuresFor(path: String): CoverFeatures? = cache.getOrPut(path) {

@@ -89,7 +89,18 @@ fun LiveScannerScreen(modifier: Modifier = Modifier) {
         val provider = cameraProvider ?: return@LaunchedEffect
         val pv = previewView ?: return@LaunchedEffect
         val preview = Preview.Builder().build().also { it.setSurfaceProvider(pv.surfaceProvider) }
-        val analysis = ImageAnalysis.Builder().setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST).build()
+        // analyse a 1080p frame (the default is only 640x480) so books further away still have enough pixels
+        val analysis = ImageAnalysis.Builder()
+            .setResolutionSelector(
+                androidx.camera.core.resolutionselector.ResolutionSelector.Builder()
+                    .setResolutionStrategy(
+                        androidx.camera.core.resolutionselector.ResolutionStrategy(
+                            android.util.Size(1920, 1080),
+                            androidx.camera.core.resolutionselector.ResolutionStrategy.FALLBACK_RULE_CLOSEST_HIGHER_THEN_LOWER
+                        )
+                    ).build()
+            )
+            .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST).build()
         analysis.setAnalyzer(executor) { imageProxy: ImageProxy ->
             val now = System.currentTimeMillis()
             if (now - lastAnalysis.get() < 600 || !busy.compareAndSet(false, true)) {
@@ -132,7 +143,7 @@ fun LiveScannerScreen(modifier: Modifier = Modifier) {
         return
     }
 
-    Box(modifier.fillMaxSize()) {
+    Box(modifier.fillMaxSize().pinchToZoom { camera }) {
         AndroidView(
             factory = { ctx -> PreviewView(ctx).apply { scaleType = PreviewView.ScaleType.FILL_CENTER } },
             modifier = Modifier.fillMaxSize(),
