@@ -17,6 +17,7 @@ Every PR into `dev` adds one line under **Unreleased**. At release time, **Unrel
 ### Changed
 - Free books reader title is bold; Free books header title, subtitle and "Browse by category" are bolder
 - Free books reader has more space between paragraphs
+
 ## [0.6.0] - 2026-12-15
 
 ### Added
