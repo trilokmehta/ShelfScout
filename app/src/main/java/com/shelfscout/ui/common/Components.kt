@@ -77,7 +77,7 @@ private fun HeaderIconButton(icon: ImageVector, description: String, onClick: ()
 
 /** Big page title used at the top of every screen. */
 @Composable
-fun ScreenHeader(title: String, subtitle: String? = null, illustration: (@Composable () -> Unit)? = null, onBack: (() -> Unit)? = null, actions: @Composable () -> Unit = {}) {
+fun ScreenHeader(title: String, subtitle: String? = null, illustration: (@Composable () -> Unit)? = null, onBack: (() -> Unit)? = null, titleBold: Boolean = false, actions: @Composable () -> Unit = {}) {
     Row(
         modifier = Modifier.fillMaxWidth().statusBarsPadding().padding(start = if (onBack != null) 8.dp else 20.dp, end = 12.dp, top = 16.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -88,9 +88,19 @@ fun ScreenHeader(title: String, subtitle: String? = null, illustration: (@Compos
             }
         }
         Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onBackground)
+            Text(
+                title,
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = if (titleBold) androidx.compose.ui.text.font.FontWeight.Bold else null,
+                color = MaterialTheme.colorScheme.onBackground
+            )
             if (subtitle != null) {
-                Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    subtitle,
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = if (titleBold) androidx.compose.ui.text.font.FontWeight.SemiBold else null,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
         illustration?.invoke()
