@@ -42,7 +42,9 @@ object ServiceLocator {
     fun appContext(): Context = applicationContext
 
     private val playlist: com.shelfscout.data.music.PlaylistRepository by lazy {
-        com.shelfscout.data.music.PlaylistRepository()
+        com.shelfscout.data.music.PlaylistRepository(
+            bundled = { applicationContext.assets.open("playlist.json").bufferedReader().use { it.readText() } }
+        )
     }
 
     /** Study music track list (downloaded from the manifest in the repo). */

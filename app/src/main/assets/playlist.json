@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "tracks": [
+    {
+      "title": "I hope you're happy",
+      "artist": "Loyalty Freak Music",
+      "durationSec": 175,
+      "tags": [
+        "lofi"
+      ],
+      "license": "CC0 1.0",
+      "sourceUrl": "https://archive.org/details/lofi-ambient-songs",
+      "audioUrl": "https://archive.org/download/lofi-ambient-songs/I%20hope%20you%27re%20happy.mp3",
+      "album": "Lofi Ambient Songs"
+    },
+    {
+      "title": "Lack of Color - Aeroplane",
+      "artist": "Loyalty Freak Music",
+      "durationSec": 134,
+      "tags": [
+        "lofi"
+      ],
+      "license": "CC0 1.0",
+      "sourceUrl": "https://archive.org/details/lofi-ambient-songs",
+      "audioUrl": "https://archive.org/download/lofi-ambient-songs/Lack%20of%20Color%20-%20Aeroplane.mp3",
+      "album": "Lofi Ambient Songs"
+    },
+    {
+      "title": "Lack of Color - Dancing in the street",
+      "artist": "Loyalty Freak Music",
+      "durationSec": 159,
+      "tags": [
+        "lofi"
+      ],
+      "license": "CC0 1.0",
+      "sourceUrl": "https://archive.org/details/lofi-ambient-songs",
+      "audioUrl": "https://archive.org/download/lofi-ambient-songs/Lack%20of%20Color%20-%20Dancing%20in%20the%20street.mp3",
+      "album": "Lofi Ambient Songs"
+    },
+    {
+      "title": "Rain recording",
+      "artist": "Deniz Karabacak",
+      "durationSec": 15,
+      "tags": [
+        "rain"
+      ],
+      "license": "CC0 1.0",
+      "sourceUrl": "https://archive.org/details/rrecording_202203",
+      "audioUrl": "https://archive.org/download/rrecording_202203/yagmur.mp3"
+    },
+    {
+      "title": "Piano Nocturne No. 2",
+      "artist": "Peter Bille Larsen",
+      "durationSec": 817,
+      "tags": [
+        "piano"
+      ],
+      "license": "CC0 1.0",
+      "sourceUrl": "https://archive.org/details/Peter-Bille-Larsen-nocturne-no-2-A-Loving-Venus-Brought-You-Stars",
+      "audioUrl": "https://archive.org/download/Peter-Bille-Larsen-nocturne-no-2-A-Loving-Venus-Brought-You-Stars/2-peterbillelarsen-creativepatriot.mp3"
+    },
+    {
+      "title": "Tendril",
+      "artist": "Joel Putman",
+      "durationSec": 152,
+      "tags": [
+        "ambient"
+      ],
+      "license": "CC0 1.0",
+      "sourceUrl": "https://archive.org/details/Tendril",
+      "audioUrl": "https://archive.org/download/Tendril/Tendril.mp3"
+    },
+    {
+      "title": "Distance",
+      "artist": "Joel Putman",
+      "durationSec": 200,
+      "tags": [
+        "ambient"
+      ],
+      "license": "CC0 1.0",
+      "sourceUrl": "https://archive.org/details/Distance_275",
+      "audioUrl": "https://archive.org/download/Distance_275/Distance.mp3"
+    },
+    {
+      "title": "Atmosphere",
+      "artist": "Träne",
+      "durationSec": 224,
+      "tags": [
+        "ambient"
+      ],
+      "license": "CC0 1.0",
+      "sourceUrl": "https://archive.org/details/trane-space-ambient",
+      "audioUrl": "https://archive.org/download/trane-space-ambient/Tr%C3%A4ne%20-%20Atmosphere.mp3",
+      "album": "Space Ambient EP"
+    },
+    {
+      "title": "Weltraum",
+      "artist": "Träne",
+      "durationSec": 250,
+      "tags": [
+        "ambient"
+      ],
+      "license": "CC0 1.0",
+      "sourceUrl": "https://archive.org/details/trane-space-ambient",
+      "audioUrl": "https://archive.org/download/trane-space-ambient/Tr%C3%A4ne%20-%20Weltraum.mp3",
+      "album": "Space Ambient EP"
+    }
+  ]
+}

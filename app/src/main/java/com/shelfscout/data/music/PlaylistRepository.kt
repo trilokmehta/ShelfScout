@@ -23,9 +23,18 @@ class PlaylistRepository(
         .connectTimeout(15, TimeUnit.SECONDS)
         .readTimeout(20, TimeUnit.SECONDS)
         .build(),
-    private val url: String = MusicConfig.PLAYLIST_URL
+    private val url: String = MusicConfig.PLAYLIST_URL,
+    /** Reads the playlist copy bundled in the app; used when the online list is missing or empty. */
+    private val bundled: (() -> String)? = null
 ) {
     suspend fun load(): PlaylistLoadState = withContext(Dispatchers.IO) {
+        val online = loadOnline()
+        if (online is PlaylistLoadState.Loaded) return@withContext online
+        val offline = runCatching { bundled?.invoke()?.let { playlistStateFor(PlaylistParser.parseValid(it)) } }.getOrNull()
+        if (offline is PlaylistLoadState.Loaded) offline else online
+    }
+
+    private fun loadOnline(): PlaylistLoadState =
         runCatching {
             val request = Request.Builder().url(url).header("Accept", "application/json").build()
             client.newCall(request).execute().use { response ->
@@ -39,5 +48,4 @@ class PlaylistRepository(
             },
             onFailure = { PlaylistLoadState.Unreachable }
         )
-    }
 }
