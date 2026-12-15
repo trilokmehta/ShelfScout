@@ -15,6 +15,8 @@ import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.IOException
@@ -119,7 +121,10 @@ class FreeBookRepositoryImpl(
     private suspend fun fetchBooks(cacheTag: String, topic: String?, language: String, query: String?): Result<List<FreeBook>> {
         val cacheKey = listOf(cacheTag, language, query.orEmpty().lowercase()).joinToString("|")
         listCache[cacheKey]?.let { return Result.success(it) }
-        return try {
+        return coroutineScope {
+          // Start the fallback at once so a slow Gutendex does not delay it.
+          val backup = async { fallback(cacheKey, topic, language, query) }
+          try {
             val page = attempt(timeoutMs = GutendexTimeoutMs, retries = 0) {
                 gutendex.books(
                     search = query,
@@ -128,11 +133,14 @@ class FreeBookRepositoryImpl(
                     sort = "popular"
                 )
             }
+            backup.cancel()
             publish(cacheKey, GutendexMapper.toFreeBooks(page))
-        } catch (e: CancellationException) {
+          } catch (e: CancellationException) {
+            backup.cancel()
             throw e
-        } catch (e: Exception) {
-            fallback(cacheKey, topic, language, query)
+          } catch (e: Exception) {
+            backup.await()
+          }
         }
     }
 
@@ -179,7 +187,7 @@ class FreeBookRepositoryImpl(
 
     private companion object {
         const val RequestTimeoutMs = 10_000L
-        const val GutendexTimeoutMs = 6_000L
+        const val GutendexTimeoutMs = 4_000L
         const val FallbackTimeoutMs = 20_000L
         const val RetryDelayMs = 800L
     }
