@@ -11,7 +11,8 @@
       "license": "CC0 1.0",
       "sourceUrl": "https://archive.org/details/lofi-ambient-songs",
       "audioUrl": "https://archive.org/download/lofi-ambient-songs/I%20hope%20you%27re%20happy.mp3",
-      "album": "Lofi Ambient Songs"
+      "album": "Lofi Ambient Songs",
+      "coverUrl": "https://archive.org/services/img/lofi-ambient-songs"
     },
     {
       "title": "Lack of Color - Aeroplane",
@@ -23,7 +24,8 @@
       "license": "CC0 1.0",
       "sourceUrl": "https://archive.org/details/lofi-ambient-songs",
       "audioUrl": "https://archive.org/download/lofi-ambient-songs/Lack%20of%20Color%20-%20Aeroplane.mp3",
-      "album": "Lofi Ambient Songs"
+      "album": "Lofi Ambient Songs",
+      "coverUrl": "https://archive.org/services/img/lofi-ambient-songs"
     },
     {
       "title": "Lack of Color - Dancing in the street",
@@ -35,7 +37,8 @@
       "license": "CC0 1.0",
       "sourceUrl": "https://archive.org/details/lofi-ambient-songs",
       "audioUrl": "https://archive.org/download/lofi-ambient-songs/Lack%20of%20Color%20-%20Dancing%20in%20the%20street.mp3",
-      "album": "Lofi Ambient Songs"
+      "album": "Lofi Ambient Songs",
+      "coverUrl": "https://archive.org/services/img/lofi-ambient-songs"
     },
     {
       "title": "Rain recording",
@@ -46,7 +49,8 @@
       ],
       "license": "CC0 1.0",
       "sourceUrl": "https://archive.org/details/rrecording_202203",
-      "audioUrl": "https://archive.org/download/rrecording_202203/yagmur.mp3"
+      "audioUrl": "https://archive.org/download/rrecording_202203/yagmur.mp3",
+      "coverUrl": "https://archive.org/services/img/rrecording_202203"
     },
     {
       "title": "Piano Nocturne No. 2",
@@ -57,7 +61,8 @@
       ],
       "license": "CC0 1.0",
       "sourceUrl": "https://archive.org/details/Peter-Bille-Larsen-nocturne-no-2-A-Loving-Venus-Brought-You-Stars",
-      "audioUrl": "https://archive.org/download/Peter-Bille-Larsen-nocturne-no-2-A-Loving-Venus-Brought-You-Stars/2-peterbillelarsen-creativepatriot.mp3"
+      "audioUrl": "https://archive.org/download/Peter-Bille-Larsen-nocturne-no-2-A-Loving-Venus-Brought-You-Stars/2-peterbillelarsen-creativepatriot.mp3",
+      "coverUrl": "https://archive.org/services/img/Peter-Bille-Larsen-nocturne-no-2-A-Loving-Venus-Brought-You-Stars"
     },
     {
       "title": "Tendril",
@@ -68,7 +73,8 @@
       ],
       "license": "CC0 1.0",
       "sourceUrl": "https://archive.org/details/Tendril",
-      "audioUrl": "https://archive.org/download/Tendril/Tendril.mp3"
+      "audioUrl": "https://archive.org/download/Tendril/Tendril.mp3",
+      "coverUrl": "https://archive.org/services/img/Tendril"
     },
     {
       "title": "Distance",
@@ -79,7 +85,8 @@
       ],
       "license": "CC0 1.0",
       "sourceUrl": "https://archive.org/details/Distance_275",
-      "audioUrl": "https://archive.org/download/Distance_275/Distance.mp3"
+      "audioUrl": "https://archive.org/download/Distance_275/Distance.mp3",
+      "coverUrl": "https://archive.org/services/img/Distance_275"
     },
     {
       "title": "Atmosphere",
@@ -91,7 +98,8 @@
       "license": "CC0 1.0",
       "sourceUrl": "https://archive.org/details/trane-space-ambient",
       "audioUrl": "https://archive.org/download/trane-space-ambient/Tr%C3%A4ne%20-%20Atmosphere.mp3",
-      "album": "Space Ambient EP"
+      "album": "Space Ambient EP",
+      "coverUrl": "https://archive.org/services/img/trane-space-ambient"
     },
     {
       "title": "Weltraum",
@@ -103,7 +111,8 @@
       "license": "CC0 1.0",
       "sourceUrl": "https://archive.org/details/trane-space-ambient",
       "audioUrl": "https://archive.org/download/trane-space-ambient/Tr%C3%A4ne%20-%20Weltraum.mp3",
-      "album": "Space Ambient EP"
+      "album": "Space Ambient EP",
+      "coverUrl": "https://archive.org/services/img/trane-space-ambient"
     }
   ]
 }
