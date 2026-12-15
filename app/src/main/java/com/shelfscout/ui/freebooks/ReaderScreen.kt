@@ -23,6 +23,8 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.DarkMode
+import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -35,6 +37,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.HorizontalDivider
@@ -91,7 +94,10 @@ fun ReaderScreen(
             title = (state as? ReaderState.Ready)?.book?.title ?: (state as? ReaderState.External)?.book?.title ?: "Reader",
             onBack = onBack,
             onSettings = { showSettings = !showSettings },
-            textColor = theme.text
+            isDark = theme == ReaderTheme.Dark,
+            onDarkToggle = { dark -> themeName = (if (dark) ReaderTheme.Dark else ReaderTheme.Light).name },
+            textColor = theme.text,
+            backgroundColor = theme.background
         )
         if (showSettings) {
             ReaderSettings(
@@ -127,7 +133,15 @@ fun ReaderScreen(
 }
 
 @Composable
-private fun TopBar(title: String, onBack: () -> Unit, onSettings: () -> Unit, textColor: Color) {
+private fun TopBar(
+    title: String,
+    onBack: () -> Unit,
+    onSettings: () -> Unit,
+    isDark: Boolean,
+    onDarkToggle: (Boolean) -> Unit,
+    textColor: Color,
+    backgroundColor: Color
+) {
     Row(
         Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -137,9 +151,31 @@ private fun TopBar(title: String, onBack: () -> Unit, onSettings: () -> Unit, te
             title,
             modifier = Modifier.weight(1f),
             style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.Bold,
             color = textColor,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
+        )
+        Switch(
+            checked = isDark,
+            onCheckedChange = onDarkToggle,
+            modifier = Modifier.padding(horizontal = 6.dp),
+            colors = SwitchDefaults.colors(
+                checkedThumbColor = textColor,
+                uncheckedThumbColor = textColor,
+                checkedTrackColor = textColor.copy(alpha = 0.3f),
+                uncheckedTrackColor = textColor.copy(alpha = 0.12f),
+                checkedBorderColor = textColor,
+                uncheckedBorderColor = textColor.copy(alpha = 0.6f)
+            ),
+            thumbContent = {
+                Icon(
+                    if (isDark) Icons.Filled.DarkMode else Icons.Filled.LightMode,
+                    contentDescription = null,
+                    tint = backgroundColor,
+                    modifier = Modifier.size(14.dp)
+                )
+            }
         )
         IconButton(onClick = onSettings) { Icon(Icons.Filled.Settings, contentDescription = "Reading settings", tint = textColor) }
     }
@@ -223,7 +259,7 @@ private fun ReaderBody(
     LazyColumn(
         state = listState,
         contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 20.dp, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp * (lineSpacing - 1f))
+        verticalArrangement = Arrangement.spacedBy(12.dp + 14.dp * (lineSpacing - 1f))
     ) {
         itemsIndexed(ready.paragraphs) { _, paragraph ->
             Text(

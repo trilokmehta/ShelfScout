@@ -60,6 +60,11 @@ class FreeBookLogicTest {
         assertEquals(listOf("First line that wraps here.", "Second one.", "Third."), paragraphs)
     }
 
+    @Test fun dropsStrayMarksButKeepsWords() {
+        val kept = GutenbergText.dropStrayMarks(listOf("I", "v", "vi", "...", "a", "CHAPTER I", "Hello there."))
+        assertEquals(listOf("a", "CHAPTER I", "Hello there."), kept)
+    }
+
     @Test fun detectsChapterHeadings() {
         val paragraphs = listOf("Intro text.", "CHAPTER I", "It was a day.", "Chapter II. The Road", "More.")
         val chapters = GutenbergText.detectChapters(paragraphs)
