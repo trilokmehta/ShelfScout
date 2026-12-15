@@ -73,6 +73,30 @@ data class OpenLibraryTrendingWork(
     @SerialName("key") val key: String? = null,
     @SerialName("title") val title: String? = null,
     @SerialName("author_name") val authorName: List<String> = emptyList(),
+    @SerialName("author_key") val authorKey: List<String> = emptyList(),
     @SerialName("first_publish_year") val firstPublishYear: Int? = null,
     @SerialName("cover_i") val coverId: Int? = null
+)
+
+/** Author profile from authors/{key}.json. [bio] is either a plain string or {"type": ..., "value": "..."}. */
+@Serializable
+data class OpenLibraryAuthorResponse(
+    val name: String? = null,
+    val bio: kotlinx.serialization.json.JsonElement? = null,
+    val photos: List<Int> = emptyList()
+)
+
+/** Works by an author from authors/{key}/works.json. */
+@Serializable
+data class OpenLibraryAuthorWorksResponse(
+    val size: Int = 0,
+    val entries: List<OpenLibraryAuthorWork> = emptyList()
+)
+
+@Serializable
+data class OpenLibraryAuthorWork(
+    @SerialName("key") val key: String? = null,
+    @SerialName("title") val title: String? = null,
+    @SerialName("covers") val covers: List<Int> = emptyList(),
+    @SerialName("first_publish_date") val firstPublishDate: String? = null
 )
