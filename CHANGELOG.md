@@ -7,6 +7,9 @@ Every PR into `dev` adds one line under **Unreleased**. At release time, **Unrel
 
 ## [Unreleased]
 
+### Added
+- Trending: "Suggested for you" row, based on the genre or mood you open most
+
 ### Fixed
 - Shelf books show their cover again when the saved cover file is missing (falls back to the Open Library cover by ISBN)
 
