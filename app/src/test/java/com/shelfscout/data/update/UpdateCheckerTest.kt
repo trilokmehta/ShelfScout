@@ -32,11 +32,13 @@ class UpdateCheckerTest {
         assertEquals("0.5.0", u!!.version)
         assertEquals("Fixes\n- scanner", u.notes)
         assertTrue(u.downloadUrl.endsWith("ShelfScout-v0.5.0.apk"))
+        assertEquals(u.downloadUrl, u.apkUrl)
     }
 
     @Test fun parse_fallsBackToReleasePageWithoutApk() {
         val u = UpdateChecker.parse(release("v0.5.0", assets = "[]"), "0.4.0")
         assertEquals("https://github.com/x/y/releases/tag/v0.5.0", u!!.downloadUrl)
+        assertNull(u.apkUrl)
     }
 
     @Test fun parse_nullWhenUpToDateDraftPrereleaseOrBadJson() {
