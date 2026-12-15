@@ -31,6 +31,7 @@ import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -71,6 +72,7 @@ import com.shelfscout.ui.common.BookCover
 import com.shelfscout.ui.common.EmptyState
 import com.shelfscout.ui.common.ScreenHeader
 import com.shelfscout.ui.common.SearchIllustration
+import com.shelfscout.ui.freebooks.FreeBadge
 import kotlinx.coroutines.launch
 
 @Composable
@@ -84,6 +86,7 @@ fun DiscoverScreen(modifier: Modifier = Modifier) {
     /** Bottom edge of the search box in this screen's coordinates; the dropdown hangs from it. */
     var fieldBottomPx by remember { mutableStateOf(0) }
     var added by remember { mutableStateOf(setOf<String>()) }
+    var freeOnly by rememberSaveable { mutableStateOf(false) }
     val shelfItems by viewModel.shelf.collectAsStateWithLifecycle()
 
     val wishlist by viewModel.wishlist.collectAsStateWithLifecycle()
@@ -120,7 +123,7 @@ fun DiscoverScreen(modifier: Modifier = Modifier) {
 
     Box(modifier = modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize()) {
-            ScreenHeader("Discover", "Search Open Library", illustration = { SearchIllustration(size = 60.dp) })
+            ScreenHeader("Discover", "Search Open Library")
             OutlinedTextField(
                 value = query,
                 onValueChange = {
@@ -180,7 +183,19 @@ fun DiscoverScreen(modifier: Modifier = Modifier) {
                     contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    items(state.results, key = { (it.providerId ?: it.title) + it.isbn13 }) { book ->
+                    item {
+                        FilterChip(
+                            selected = freeOnly,
+                            onClick = { freeOnly = !freeOnly },
+                            label = { Text("Free only") },
+                            modifier = Modifier.padding(bottom = 2.dp)
+                        )
+                    }
+                    val shown = if (freeOnly) state.results.filter { it.freeToRead } else state.results
+                    if (shown.isEmpty()) item {
+                        Text("No free books in these results.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 12.dp))
+                    }
+                    items(shown, key = { (it.providerId ?: it.title) + it.isbn13 }) { book ->
                         val key = book.providerId ?: book.title
                         Surface(
                             onClick = { viewModel.openDetails(book) },
@@ -192,6 +207,7 @@ fun DiscoverScreen(modifier: Modifier = Modifier) {
                                     Text(book.title, style = MaterialTheme.typography.titleMedium, maxLines = 2)
                                     Text(book.authors.joinToString(", ").ifBlank { "Unknown author" }, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
                                     book.publicationYear?.let { Text("First published $it", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                                    if (book.freeToRead) FreeBadge(Modifier.padding(top = 6.dp))
                                 }
                                 if (isSaved(book)) {
                                     FilledTonalButton(onClick = {}, enabled = false) { Icon(Icons.Filled.Check, contentDescription = "Added") }

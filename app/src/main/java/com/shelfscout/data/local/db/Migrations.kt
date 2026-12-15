@@ -23,3 +23,24 @@ val MIGRATION_1_2: Migration = object : Migration(1, 2) {
         MIGRATION_1_2_STATEMENTS.forEach { db.execSQL(it) }
     }
 }
+
+/** Statements for version 2 to 3: adds the free book reading position table. Creates only, never touches existing rows. */
+internal val MIGRATION_2_3_STATEMENTS: List<String> = listOf(
+    """
+    CREATE TABLE IF NOT EXISTS `reading_progress` (
+        `book_key` TEXT NOT NULL PRIMARY KEY,
+        `position` INTEGER NOT NULL,
+        `updated_at` INTEGER NOT NULL,
+        `title` TEXT NOT NULL,
+        `author` TEXT,
+        `text_url` TEXT
+    )
+    """.trimIndent(),
+    "CREATE INDEX IF NOT EXISTS `index_reading_progress_updated_at` ON `reading_progress` (`updated_at`)"
+)
+
+val MIGRATION_2_3: Migration = object : Migration(2, 3) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        MIGRATION_2_3_STATEMENTS.forEach { db.execSQL(it) }
+    }
+}

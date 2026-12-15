@@ -83,7 +83,14 @@ fun WishlistScreen(modifier: Modifier = Modifier, initialSegment: Int = 0) {
     // 0 = Wishlist, 1 = Found, 2 = Shelf
     var segment by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(initialSegment) }
     Column(modifier = modifier.fillMaxSize()) {
-        ScreenHeader("Wishlist", "${items.size} book${if (items.size == 1) "" else "s"}")
+        ScreenHeader(
+            "Wishlist",
+            when (segment) {
+                1 -> "Books you found in shops"
+                2 -> "Books you own"
+                else -> "${items.size} book${if (items.size == 1) "" else "s"}"
+            }
+        )
         Row(
             Modifier.padding(horizontal = 16.dp, vertical = 4.dp).fillMaxWidth().clip(RoundedCornerShape(50)).background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)).padding(4.dp)
         ) {
@@ -131,8 +138,7 @@ fun WishlistScreen(modifier: Modifier = Modifier, initialSegment: Int = 0) {
             EmptyState(
                 Icons.Filled.Book,
                 if (items.isEmpty()) "Your wishlist is empty" else "No matches",
-                if (items.isEmpty()) "Discover books and add them here." else "Try a different search or filter.",
-                illustration = { WishlistIllustration(size = 130.dp) }
+                if (items.isEmpty()) "Discover books and add them here." else "Try a different search or filter."
             )
         } else {
             LazyColumn(

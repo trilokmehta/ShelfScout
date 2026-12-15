@@ -29,7 +29,12 @@ data class OpenLibraryDoc(
     @SerialName("ratings_average") val ratingsAverage: Double? = null,
     @SerialName("ratings_count") val ratingsCount: Int? = null,
     @SerialName("first_sentence") val firstSentence: List<String> = emptyList(),
-    @SerialName("author_key") val authorKey: List<String> = emptyList()
+    @SerialName("author_key") val authorKey: List<String> = emptyList(),
+    /** "public" when the book may be read free (public domain or open licence). */
+    @SerialName("ebook_access") val ebookAccess: String? = null,
+    @SerialName("has_fulltext") val hasFulltext: Boolean? = null,
+    /** Internet Archive identifiers for scanned copies. */
+    @SerialName("ia") val ia: List<String> = emptyList()
 )
 
 @Serializable
@@ -75,7 +80,9 @@ data class OpenLibraryTrendingWork(
     @SerialName("author_name") val authorName: List<String> = emptyList(),
     @SerialName("author_key") val authorKey: List<String> = emptyList(),
     @SerialName("first_publish_year") val firstPublishYear: Int? = null,
-    @SerialName("cover_i") val coverId: Int? = null
+    @SerialName("cover_i") val coverId: Int? = null,
+    /** "public" when the book may be read free (public domain or open licence). */
+    @SerialName("ebook_access") val ebookAccess: String? = null
 )
 
 /** Author profile from authors/{key}.json. [bio] is either a plain string or {"type": ..., "value": "..."}. */

@@ -69,7 +69,16 @@ object Screen {
     const val Found = "found"
     const val Shelf = "shelf"
     const val Settings = "settings"
+    const val FreeLibrary = "free_library"
+    const val FreeCategory = "free_category/{category}"
+    const val Reader = "reader/{key}"
 }
+
+/** Route for one free category, by enum name. */
+fun freeCategoryRoute(name: String): String = "free_category/$name"
+
+/** Route for the reader; the key is URL-encoded so it can never break the path. */
+fun readerRoute(key: String): String = "reader/" + android.net.Uri.encode(key)
 
 /** True on the screens that use the black and white Music theme. */
 fun isMusicRoute(route: String?): Boolean = route == Screen.Music || route == Screen.NowPlaying
@@ -127,7 +136,7 @@ fun AppNavigator(navController: NavHostController) {
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
-        bottomBar = {
+        bottomBar = { if (!currentRoute.startsWith("reader/")) {
             // standard full-width bar: content ends exactly where it begins, nothing overlaps
             Surface(color = MaterialTheme.colorScheme.surface, tonalElevation = 3.dp, shadowElevation = 8.dp) {
                 Column {
@@ -174,12 +183,13 @@ fun AppNavigator(navController: NavHostController) {
                     }
                 }
             }
-        }
+        } }
     ) { innerPadding ->
         val pad = Modifier.padding(bottom = innerPadding.calculateBottomPadding())
         androidx.compose.runtime.CompositionLocalProvider(
             com.shelfscout.ui.common.LocalOpenSettings provides (if (currentRoute == Screen.Settings) null else ({ navController.navigate(Screen.Settings) { launchSingleTop = true } })),
-            com.shelfscout.ui.common.LocalOpenWishlist provides (if (currentRoute == Screen.Wishlist || currentRoute == Screen.Found || currentRoute == Screen.Shelf) null else ({ navController.navigate(Screen.Wishlist) { launchSingleTop = true } }))
+            com.shelfscout.ui.common.LocalOpenWishlist provides (if (currentRoute == Screen.Wishlist || currentRoute == Screen.Found || currentRoute == Screen.Shelf) null else ({ navController.navigate(Screen.Wishlist) { launchSingleTop = true } })),
+            com.shelfscout.ui.freebooks.LocalOpenReader provides { key -> navController.navigate(readerRoute(key)) { launchSingleTop = true } }
         ) {
         com.shelfscout.ui.common.BookDetailsHost {
         NavHost(
@@ -195,6 +205,8 @@ fun AppNavigator(navController: NavHostController) {
                     onDiscover = { navController.navigate(Screen.Discover) { launchSingleTop = true } },
                     onShelf = { navController.navigate(Screen.Shelf) { launchSingleTop = true } },
                     onMusic = { navController.navigate(Screen.Music) { launchSingleTop = true } },
+                    onFreeBooks = { navController.navigate(Screen.FreeLibrary) { launchSingleTop = true } },
+                    onContinueReading = { key -> navController.navigate(readerRoute(key)) { launchSingleTop = true } },
                     modifier = pad
                 )
             }
@@ -207,6 +219,30 @@ fun AppNavigator(navController: NavHostController) {
             composable(Screen.Found) { FoundScreen(modifier = pad) }
             composable(Screen.Shelf) { WishlistScreen(modifier = pad, initialSegment = 2) }
             composable(Screen.Settings) { SettingsScreen(modifier = pad) }
+            composable(Screen.FreeLibrary) {
+                com.shelfscout.ui.freebooks.FreeLibraryScreen(
+                    onBack = { navController.popBackStack() },
+                    onCategory = { navController.navigate(freeCategoryRoute(it.name)) },
+                    onOpenBook = { key -> navController.navigate(readerRoute(key)) },
+                    modifier = pad
+                )
+            }
+            composable(
+                Screen.FreeCategory,
+                arguments = listOf(androidx.navigation.navArgument("category") { type = androidx.navigation.NavType.StringType })
+            ) {
+                com.shelfscout.ui.freebooks.FreeCategoryScreen(
+                    onBack = { navController.popBackStack() },
+                    onOpenBook = { key -> navController.navigate(readerRoute(key)) },
+                    modifier = pad
+                )
+            }
+            composable(
+                Screen.Reader,
+                arguments = listOf(androidx.navigation.navArgument("key") { type = androidx.navigation.NavType.StringType })
+            ) {
+                com.shelfscout.ui.freebooks.ReaderScreen(onBack = { navController.popBackStack() })
+            }
         }
         }
         }
