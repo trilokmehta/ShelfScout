@@ -297,7 +297,7 @@ private fun AddBookDialog(viewModel: ShelfViewModel, onDismiss: () -> Unit) {
                 OutlinedTextField(
                     value = term,
                     onValueChange = { term = it },
-                    placeholder = { Text("Title or author") },
+                    placeholder = { Text("Title, author or ISBN") },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Search),
                     modifier = Modifier.fillMaxWidth()

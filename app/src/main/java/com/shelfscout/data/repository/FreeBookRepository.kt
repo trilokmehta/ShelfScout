@@ -2,11 +2,14 @@ package com.shelfscout.data.repository
 
 import com.shelfscout.domain.freebooks.FreeBook
 import com.shelfscout.domain.freebooks.FreeCategory
+import com.shelfscout.domain.freebooks.FreeMood
 
 /** Free (public domain) books: browse, search, lookup for matching, and text for the reader. */
 interface FreeBookRepository {
     /** Books in [category], optionally filtered by [query]. Gutendex first, then the Open Library fallback. */
     suspend fun browse(category: FreeCategory, language: String, query: String? = null): Result<List<FreeBook>>
+    /** Free books for a mood chip. Gutendex first, then the Open Library fallback. */
+    suspend fun browseMood(mood: FreeMood, language: String): Result<List<FreeBook>>
     /** Free books matching [query] in all categories. */
     suspend fun search(query: String, language: String): Result<List<FreeBook>>
     /** A random popular free book, never [excludeKey]. */

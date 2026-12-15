@@ -8,6 +8,7 @@ import com.shelfscout.domain.freebooks.FreeBook
 import com.shelfscout.domain.freebooks.FreeCategory
 import com.shelfscout.domain.freebooks.FreeEditionMatcher
 import com.shelfscout.domain.freebooks.FreeKeys
+import com.shelfscout.domain.freebooks.FreeMood
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.TimeoutCancellationException
@@ -33,10 +34,13 @@ class FreeBookRepositoryImpl(
     private val editionCache = ConcurrentHashMap<String, FreeBook>()
 
     override suspend fun browse(category: FreeCategory, language: String, query: String?): Result<List<FreeBook>> =
-        fetchBooks(category, language, query?.trim()?.takeIf { it.isNotEmpty() })
+        fetchBooks(cacheTag = category.name, topic = category.topic, language = language, query = query?.trim()?.takeIf { it.isNotEmpty() })
+
+    override suspend fun browseMood(mood: FreeMood, language: String): Result<List<FreeBook>> =
+        fetchBooks(cacheTag = "mood:${mood.name}", topic = mood.topic, language = language, query = null)
 
     override suspend fun search(query: String, language: String): Result<List<FreeBook>> =
-        fetchBooks(null, language, query.trim().takeIf { it.isNotEmpty() })
+        fetchBooks(cacheTag = "all", topic = null, language = language, query = query.trim().takeIf { it.isNotEmpty() })
 
     override suspend fun surprise(excludeKey: String?): Result<FreeBook> = runCatching {
         for (category in FreeCategory.values().toList().shuffled().take(3)) {
@@ -112,14 +116,14 @@ class FreeBookRepositoryImpl(
     private fun offlineFile(book: FreeBook): File =
         File(offlineDir, book.key.replace(Regex("[^A-Za-z0-9-]"), "_") + ".txt")
 
-    private suspend fun fetchBooks(category: FreeCategory?, language: String, query: String?): Result<List<FreeBook>> {
-        val cacheKey = listOf(category?.name ?: "all", language, query.orEmpty().lowercase()).joinToString("|")
+    private suspend fun fetchBooks(cacheTag: String, topic: String?, language: String, query: String?): Result<List<FreeBook>> {
+        val cacheKey = listOf(cacheTag, language, query.orEmpty().lowercase()).joinToString("|")
         listCache[cacheKey]?.let { return Result.success(it) }
         return try {
             val page = attempt {
                 gutendex.books(
                     search = query,
-                    topic = category?.topic,
+                    topic = topic,
                     languages = language.ifBlank { null },
                     sort = "popular"
                 )
@@ -128,15 +132,15 @@ class FreeBookRepositoryImpl(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            fallback(cacheKey, category, language, query)
+            fallback(cacheKey, topic, language, query)
         }
     }
 
     /** Open Library search restricted to books with public ebook access. Used when Gutendex fails. */
-    private suspend fun fallback(cacheKey: String, category: FreeCategory?, language: String, query: String?): Result<List<FreeBook>> =
+    private suspend fun fallback(cacheKey: String, topic: String?, language: String, query: String?): Result<List<FreeBook>> =
         try {
             val q = GutendexMapper.openLibraryPublicQuery(query, language)
-            val response = attempt { openLibrary.searchPublicEbooks(query = q, subject = category?.topic) }
+            val response = attempt { openLibrary.searchPublicEbooks(query = q, subject = topic) }
             val books = response.docs.mapNotNull {
                 GutendexMapper.fromOpenLibrary(it.title, it.authorName, it.language, it.ebookAccess, it.ia)
             }.filter { GutendexMapper.matchesOpenLibraryLanguage(it.languages, language) }

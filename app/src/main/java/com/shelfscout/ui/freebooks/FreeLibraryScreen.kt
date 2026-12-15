@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -22,6 +23,7 @@ import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Shuffle
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
@@ -49,6 +51,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.shelfscout.domain.freebooks.FreeBook
 import com.shelfscout.domain.freebooks.FreeCategory
 import com.shelfscout.domain.freebooks.FreeLanguages
+import com.shelfscout.domain.freebooks.FreeMood
 import com.shelfscout.domain.freebooks.FreeSort
 import com.shelfscout.ui.common.BookCover
 import com.shelfscout.ui.common.ScreenHeader
@@ -67,14 +70,12 @@ fun FreeLibraryScreen(
     val search by viewModel.search.collectAsStateWithLifecycle()
     val language by viewModel.language.collectAsStateWithLifecycle()
     val sort by viewModel.sort.collectAsStateWithLifecycle()
+    val mood by viewModel.mood.collectAsStateWithLifecycle()
     var query by remember { mutableStateOf("") }
     val context = LocalContext.current
 
     Column(modifier = modifier.fillMaxSize()) {
-        Row(Modifier.fillMaxWidth().padding(start = 4.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onBack) { Icon(Icons.Filled.ArrowBack, contentDescription = "Back") }
-        }
-        ScreenHeader(title = "Free books", subtitle = PublicDomainNote)
+        ScreenHeader(title = "Free books", subtitle = "Public domain, free to read", onBack = onBack)
         LazyColumn(contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 24.dp)) {
             item {
                 OutlinedTextField(
@@ -92,6 +93,25 @@ fun FreeLibraryScreen(
                 Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     LanguageMenu(language, onPick = viewModel::setLanguage, modifier = Modifier.weight(1f))
                     SortMenu(sort, onPick = viewModel::setSort, modifier = Modifier.weight(1f))
+                }
+            }
+            item {
+                LazyRow(
+                    contentPadding = PaddingValues(horizontal = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.padding(bottom = 8.dp)
+                ) {
+                    items(FreeMood.values().toList(), key = { it.name }) { option ->
+                        FilterChip(
+                            selected = mood == option,
+                            onClick = {
+                                // Picking a mood replaces the typed search; picking it again clears it.
+                                query = ""
+                                viewModel.setMood(option)
+                            },
+                            label = { Text(option.label) }
+                        )
+                    }
                 }
             }
             item {
@@ -122,7 +142,9 @@ fun FreeLibraryScreen(
                 item { SectionTitle("Results") }
                 when (result) {
                     is LoadState.Loading -> item { LoadingLine() }
-                    is LoadState.Failed -> item { RetryLine(result.message) { viewModel.search(query) } }
+                    is LoadState.Failed -> item {
+                        RetryLine(result.message) { mood?.let { viewModel.setMood(it) } ?: viewModel.search(query) }
+                    }
                     is LoadState.Loaded -> {
                         if (result.books.isEmpty()) item { Text("No free books match that search.", modifier = Modifier.padding(horizontal = 20.dp)) }
                         items(sort.apply(result.books), key = { it.key }) { book ->

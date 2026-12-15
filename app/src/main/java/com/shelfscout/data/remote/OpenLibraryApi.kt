@@ -15,7 +15,7 @@ interface OpenLibraryApi {
     suspend fun search(
         @Query("q") query: String,
         @Query("limit") limit: Int = 25,
-        @Query("fields") fields: String = "key,title,author_name,publisher,first_publish_year,cover_i",
+        @Query("fields") fields: String = "key,title,author_name,publisher,first_publish_year,cover_i,ebook_access",
         @Query("offset") offset: Int = 0,
         @Query("sort") sort: String? = null
     ): OpenLibrarySearchResponse

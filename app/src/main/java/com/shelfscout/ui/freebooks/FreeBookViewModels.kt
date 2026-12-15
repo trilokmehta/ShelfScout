@@ -8,6 +8,7 @@ import com.shelfscout.data.repository.ReadingProgressRepository
 import com.shelfscout.di.ServiceLocator
 import com.shelfscout.domain.freebooks.FreeBook
 import com.shelfscout.domain.freebooks.FreeCategory
+import com.shelfscout.domain.freebooks.FreeMood
 import com.shelfscout.domain.freebooks.FreeSort
 import com.shelfscout.domain.freebooks.GutenbergText
 import com.shelfscout.domain.model.BookDomain
@@ -44,6 +45,10 @@ class FreeLibraryViewModel : ViewModel() {
     private val _search = MutableStateFlow<LoadState?>(null)
     val search: StateFlow<LoadState?> = _search.asStateFlow()
 
+    /** The mood chip whose results are showing in [search], if any. */
+    private val _mood = MutableStateFlow<FreeMood?>(null)
+    val mood: StateFlow<FreeMood?> = _mood.asStateFlow()
+
     private var searchJob: Job? = null
 
     init {
@@ -78,6 +83,7 @@ class FreeLibraryViewModel : ViewModel() {
 
     fun search(query: String) {
         searchJob?.cancel()
+        _mood.value = null
         if (query.isBlank()) {
             _search.value = null
             return
@@ -87,6 +93,23 @@ class FreeLibraryViewModel : ViewModel() {
             _search.value = LoadState.Loading
             val result = repo.search(query, _language.value)
             _search.value = if (result.isSuccess) LoadState.Loaded(result.getOrThrow()) else LoadState.Failed("Couldn't search")
+        }
+    }
+
+    /** Picking a mood shows its books in the results list; picking the selected mood again clears it. */
+    fun setMood(mood: FreeMood?) {
+        searchJob?.cancel()
+        if (mood == null || mood == _mood.value) {
+            _mood.value = null
+            _search.value = null
+            return
+        }
+        _mood.value = mood
+        _search.value = LoadState.Loading
+        searchJob = viewModelScope.launch {
+            val result = repo.browseMood(mood, _language.value)
+            if (_mood.value != mood) return@launch // another chip or a search took over meanwhile
+            _search.value = if (result.isSuccess) LoadState.Loaded(result.getOrThrow()) else LoadState.Failed("Couldn't load")
         }
     }
 

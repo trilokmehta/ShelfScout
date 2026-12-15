@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Book
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material3.Icon
@@ -76,11 +77,16 @@ private fun HeaderIconButton(icon: ImageVector, description: String, onClick: ()
 
 /** Big page title used at the top of every screen. */
 @Composable
-fun ScreenHeader(title: String, subtitle: String? = null, illustration: (@Composable () -> Unit)? = null, actions: @Composable () -> Unit = {}) {
+fun ScreenHeader(title: String, subtitle: String? = null, illustration: (@Composable () -> Unit)? = null, onBack: (() -> Unit)? = null, actions: @Composable () -> Unit = {}) {
     Row(
-        modifier = Modifier.fillMaxWidth().statusBarsPadding().padding(start = 20.dp, end = 12.dp, top = 16.dp, bottom = 8.dp),
+        modifier = Modifier.fillMaxWidth().statusBarsPadding().padding(start = if (onBack != null) 8.dp else 20.dp, end = 12.dp, top = 16.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
+        if (onBack != null) {
+            androidx.compose.material3.IconButton(onClick = onBack) {
+                Icon(Icons.Filled.ArrowBack, contentDescription = "Back")
+            }
+        }
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onBackground)
             if (subtitle != null) {

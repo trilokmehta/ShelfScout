@@ -15,7 +15,9 @@ data class BookDomain(
     val edition: String?,
     val coverUrl: String?,
     val coverLocalPath: String?,
-    val createdAt: Long = Date().time
+    val createdAt: Long = Date().time,
+    /** Open Library reports a public-domain full text (ebook_access "public"). Only set on search and trending results. */
+    val freeToRead: Boolean = false
 )
 
 data class WishlistItem(

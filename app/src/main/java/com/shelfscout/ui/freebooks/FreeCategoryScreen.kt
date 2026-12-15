@@ -45,10 +45,7 @@ fun FreeCategoryScreen(
     var query by remember { mutableStateOf("") }
 
     Column(modifier = modifier.fillMaxSize()) {
-        Row(Modifier.fillMaxWidth().padding(start = 4.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onBack) { Icon(Icons.Filled.ArrowBack, contentDescription = "Back") }
-        }
-        ScreenHeader(title = viewModel.category.label, subtitle = PublicDomainNote)
+        ScreenHeader(title = viewModel.category.label, subtitle = "Public domain, free to read", onBack = onBack)
         OutlinedTextField(
             value = query,
             onValueChange = {

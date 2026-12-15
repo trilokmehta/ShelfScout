@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.shelfscout.di.ServiceLocator
 import com.shelfscout.domain.model.BookDomain
 import com.shelfscout.domain.model.ShelfItem
+import com.shelfscout.domain.search.IsbnTerm
 import com.shelfscout.domain.shelf.ShelfSort
 import com.shelfscout.domain.shelf.arrange
 import com.shelfscout.domain.shelf.shelfNames
@@ -51,7 +52,8 @@ class ShelfViewModel : ViewModel() {
     }
 
     /** Title search used by the manual "add to shelf" dialog. */
-    suspend fun searchBooks(query: String): Result<List<BookDomain>> = bookRepository.searchOpenLibrary(query)
+    suspend fun searchBooks(query: String): Result<List<BookDomain>> =
+        bookRepository.searchOpenLibrary(IsbnTerm.normalize(query)?.let { IsbnTerm.searchQuery(it) } ?: query)
 
     /** Saves the book if needed and adds it to the shelf. Returns the shelf entry id. */
     suspend fun addBook(book: BookDomain): Long {

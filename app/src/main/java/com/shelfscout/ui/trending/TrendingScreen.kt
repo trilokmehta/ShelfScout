@@ -65,6 +65,8 @@ import com.shelfscout.ui.common.BookCover
 import com.shelfscout.ui.common.ScreenHeader
 import com.shelfscout.ui.common.TrendingIllustration
 import com.shelfscout.ui.discover.BookDetailsSheet
+import com.shelfscout.domain.shelf.holds
+import com.shelfscout.ui.freebooks.FreeBadge
 import coil.compose.SubcomposeAsyncImage
 import kotlinx.coroutines.launch
 
@@ -78,6 +80,7 @@ fun TrendingScreen(modifier: Modifier = Modifier) {
     val scope = rememberCoroutineScope()
     var added by remember { mutableStateOf(setOf<String>()) }
     val wishlist by viewModel.wishlist.collectAsStateWithLifecycle()
+    val shelfItems by viewModel.shelf.collectAsStateWithLifecycle()
     fun isSaved(b: BookDomain): Boolean = (b.providerId ?: b.title) in added || wishlist.any { w ->
         (!b.isbn13.isNullOrBlank() && w.isbn13 == b.isbn13) || w.title.trim().equals(b.title.trim(), ignoreCase = true)
     }
@@ -92,6 +95,8 @@ fun TrendingScreen(modifier: Modifier = Modifier) {
             state = sel,
             added = isSaved(sel.book),
             onAdd = { add(sel.book) },
+            onShelf = shelfItems.holds(sel.book),
+            onAddToShelf = { scope.launch { viewModel.addToShelf(sel.book) } },
             onDismiss = viewModel::close,
             headline = if (surprise) "\u2728 Your random pick" else null,
             extraAction = if (surprise) {
@@ -226,6 +231,9 @@ private fun ShelfCard(book: BookDomain, rank: Int?, isAdded: Boolean, onOpen: ()
                     contentAlignment = Alignment.Center
                 ) { Text("$rank", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimary) }
             }
+            if (book.freeToRead) {
+                Box(Modifier.padding(6.dp).align(Alignment.TopEnd)) { FreeBadge() }
+            }
             Box(
                 Modifier.padding(6.dp).size(30.dp).clip(CircleShape)
                     .background(if (isAdded) MaterialTheme.colorScheme.primary else Color.Black.copy(alpha = 0.6f))
@@ -292,6 +300,7 @@ private fun HeroCard(book: BookDomain, label: String, isAdded: Boolean, onOpen: 
                     book.authors.joinToString(", ").ifBlank { "Unknown author" },
                     style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f), maxLines = 2
                 )
+                if (book.freeToRead) FreeBadge(Modifier.padding(top = 6.dp))
                 book.publicationYear?.let { Text("First published $it", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f), modifier = Modifier.padding(top = 2.dp)) }
                 Spacer(Modifier.weight(1f))
                 if (isAdded) {
@@ -328,6 +337,7 @@ private fun TrendingRow(rank: Int, book: BookDomain, isAdded: Boolean, onOpen: (
                 Text(book.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                 Text(book.authors.firstOrNull() ?: "Unknown author", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
                 book.publicationYear?.let { Text("$it", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                if (book.freeToRead) FreeBadge(Modifier.padding(top = 4.dp))
             }
             IconButton(onClick = onAdd, enabled = !isAdded) {
                 Icon(
