@@ -28,10 +28,13 @@ data class AppSettings(
     val thoroughAngles: Boolean = true,
     val showPossibleMatches: Boolean = true,
     val vibrateOnMatch: Boolean = true,
-    val autoMarkFound: Boolean = true
+    val autoMarkFound: Boolean = true,
+    /** Study music streams only on Wi-Fi (or Ethernet). Off = mobile data may be used too. */
+    val musicWifiOnly: Boolean = false
 )
 
 private val ThemeKey = stringPreferencesKey("theme_mode")
+private val MusicWifiOnlyKey = booleanPreferencesKey("music_wifi_only")
 private val ScanSpeedKey = stringPreferencesKey("scan_speed")
 private val SensitivityKey = stringPreferencesKey("sensitivity")
 private val ThoroughKey = booleanPreferencesKey("thorough_angles")
@@ -53,7 +56,8 @@ class AppPreferences(private val dataStore: DataStore<Preferences>) {
             thoroughAngles = p[ThoroughKey] ?: true,
             showPossibleMatches = p[ShowPossibleKey] ?: true,
             vibrateOnMatch = p[VibrateKey] ?: true,
-            autoMarkFound = p[AutoFoundKey] ?: true
+            autoMarkFound = p[AutoFoundKey] ?: true,
+            musicWifiOnly = p[MusicWifiOnlyKey] ?: false
         )
     }
 
@@ -87,4 +91,5 @@ class AppPreferences(private val dataStore: DataStore<Preferences>) {
     suspend fun setShowPossibleMatches(v: Boolean) { dataStore.edit { it[ShowPossibleKey] = v } }
     suspend fun setVibrateOnMatch(v: Boolean) { dataStore.edit { it[VibrateKey] = v } }
     suspend fun setAutoMarkFound(v: Boolean) { dataStore.edit { it[AutoFoundKey] = v } }
+    suspend fun setMusicWifiOnly(v: Boolean) { dataStore.edit { it[MusicWifiOnlyKey] = v } }
 }

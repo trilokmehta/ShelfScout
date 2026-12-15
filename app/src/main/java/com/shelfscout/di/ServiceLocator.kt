@@ -36,6 +36,17 @@ object ServiceLocator {
     private lateinit var database: AppDatabase
     private lateinit var preferences: AppPreferences
     private lateinit var coverCache: CoverImageCache
+    private lateinit var applicationContext: Context
+
+    /** Application context, for code that needs Android services without holding an Activity. */
+    fun appContext(): Context = applicationContext
+
+    private val playlist: com.shelfscout.data.music.PlaylistRepository by lazy {
+        com.shelfscout.data.music.PlaylistRepository()
+    }
+
+    /** Study music track list (downloaded from the manifest in the repo). */
+    fun playlistRepository(): com.shelfscout.data.music.PlaylistRepository = playlist
 
     private val api: OpenLibraryApi by lazy {
         val json = Json { ignoreUnknownKeys = true }
@@ -63,6 +74,7 @@ object ServiceLocator {
 
     fun init(context: Context) {
         val appContext = context.applicationContext
+        applicationContext = appContext
         database = AppDatabase.getInstance(appContext)
         preferences = DataStoreProvider.create(appContext)
         coverCache = CoverImageCache(appContext)

@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Book
 import androidx.compose.material.icons.filled.Camera
@@ -65,6 +66,7 @@ fun HomeScreen(
     onScan: () -> Unit,
     onDiscover: () -> Unit,
     onShelf: () -> Unit = {},
+    onMusic: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val viewModel = viewModel<HomeViewModel>()
@@ -114,6 +116,27 @@ fun HomeScreen(
                                 Spacer(Modifier.width(8.dp))
                                 Text("Find books", maxLines = 1)
                             }
+                        }
+                    }
+                }
+            }
+            item {
+                Surface(
+                    onClick = onMusic,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                    shape = RoundedCornerShape(20.dp),
+                    color = MaterialTheme.colorScheme.surfaceVariant
+                ) {
+                    Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Filled.MusicNote, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                        Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text("Study music", style = MaterialTheme.typography.titleSmall)
+                            Text(
+                                "Free lofi and focus tracks for reading. Opens the Music tab.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                         }
                     }
                 }
