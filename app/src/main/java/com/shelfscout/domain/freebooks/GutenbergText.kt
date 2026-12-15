@@ -41,6 +41,23 @@ object GutenbergText {
             .map { block -> block.lines().map { it.trim() }.filter { it.isNotEmpty() }.joinToString(" ").replace(Regex(" {2,}"), " ") }
             .filter { it.isNotEmpty() }
 
+    /**
+     * Drops scanner noise from OCR text (Internet Archive): paragraphs that are mostly symbols, have no
+     * real words, or contain long run-together strings. Short headings such as "CHAPTER I" are kept.
+     */
+    fun dropOcrNoise(paragraphs: List<String>): List<String> = paragraphs.filter { isReadable(it) }
+
+    private fun isReadable(p: String): Boolean {
+        if (chapterHeading.matches(p) || romanOnly.matches(p)) return true
+        val letters = p.count { it.isLetter() }
+        if (letters < 12) return false
+        if (letters.toDouble() / p.length < 0.7) return false
+        val words = p.split(' ').filter { it.isNotEmpty() }
+        if (words.any { it.length > 20 }) return false
+        val real = words.count { w -> w.length >= 2 && w.all { it.isLetter() || it in ".,;:!?'\"-()" } }
+        return real >= 3 && real.toDouble() / words.size >= 0.7
+    }
+
     /** Best-effort chapter headings such as "CHAPTER I. Down the Rabbit-Hole" or a lone roman numeral. */
     fun detectChapters(paragraphs: List<String>): List<Chapter> {
         val chapters = mutableListOf<Chapter>()

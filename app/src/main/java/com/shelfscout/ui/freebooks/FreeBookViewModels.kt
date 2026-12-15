@@ -212,7 +212,7 @@ class ReaderViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
                     return@launch
                 }
                 val body = GutenbergText.trimBoilerplate(raw)
-                val paragraphs = GutenbergText.splitParagraphs(body)
+                val paragraphs = GutenbergText.splitParagraphs(body).let { if (found.source == com.shelfscout.domain.freebooks.FreeSource.ArchiveOrg) GutenbergText.dropOcrNoise(it) else it }
                 val chapters = GutenbergText.detectChapters(paragraphs)
                 val saved = progress.get(found.key)?.position ?: 0
                 val start = saved.coerceIn(0, (paragraphs.size - 1).coerceAtLeast(0))
