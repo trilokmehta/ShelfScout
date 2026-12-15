@@ -1,6 +1,8 @@
 package com.shelfscout.ui.trending
 
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.shelfscout.data.repository.AuthorProfile
@@ -11,6 +13,7 @@ import com.shelfscout.di.ServiceLocator
 import com.shelfscout.domain.model.BookDomain
 import com.shelfscout.domain.trending.AuthorRank
 import com.shelfscout.domain.trending.AuthorRanker
+import com.shelfscout.domain.trending.TasteSuggester
 import com.shelfscout.ui.discover.DiscoverViewModel.DetailsState
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -62,6 +65,7 @@ class TrendingViewModel : ViewModel() {
     private val bookRepository: BookRepository = ServiceLocator.bookRepository()
     private val wishlistRepository: WishlistRepository = ServiceLocator.wishlistRepository()
     private val authorRepository: AuthorRepository = ServiceLocator.authorRepository()
+    private val preferences = ServiceLocator.preferences()
 
     private val _state = MutableStateFlow(TrendingState())
     val state: StateFlow<TrendingState> = _state.asStateFlow()
@@ -297,5 +301,44 @@ class TrendingViewModel : ViewModel() {
     fun closeAuthor() {
         authorPageJob?.cancel()
         _authorPage.value = null
+    }
+
+    // ---- "Suggested for you": the genre or mood the reader opens most, from the Trending rows. ----
+
+    /** Opens a book from a genre or mood row; counts as a view of that taste for suggestions. */
+    fun openFromTaste(taste: Taste, book: BookDomain) {
+        ServiceLocator.appScope.launch { preferences.recordTasteView(taste.name) }
+        open(book)
+    }
+
+    data class SuggestionState(val taste: Taste? = null, val books: List<BookDomain> = emptyList(), val loading: Boolean = false)
+
+    private val _suggestions = MutableStateFlow(SuggestionState())
+    val suggestions: StateFlow<SuggestionState> = _suggestions.asStateFlow()
+    private var suggestJob: Job? = null
+
+    init {
+        // Follows the most-opened taste; reloads only when that taste changes, not on every view.
+        viewModelScope.launch {
+            preferences.tasteViews
+                .map { counts -> TasteSuggester.topTaste(counts, Taste.values().map { it.name }) }
+                .distinctUntilChanged()
+                .collect { name -> loadSuggestions(name?.let { Taste.valueOf(it) }) }
+        }
+    }
+
+    private fun loadSuggestions(taste: Taste?) {
+        suggestJob?.cancel()
+        if (taste == null) { _suggestions.value = SuggestionState(); return }
+        _suggestions.value = SuggestionState(taste, emptyList(), loading = true)
+        suggestJob = viewModelScope.launch {
+            // Leave out books the reader already has on the shelf or wishlist (matched by title).
+            val owned = (shelf.value.map { it.title } + wishlist.value.map { it.title })
+                .map { it.trim().lowercase() }.toSet()
+            val books = bookRepository.getByTaste(taste.subjects, 30).getOrNull().orEmpty()
+                .filter { it.title.trim().lowercase() !in owned }
+                .take(10)
+            _suggestions.value = SuggestionState(taste, books, loading = false)
+        }
     }
 }

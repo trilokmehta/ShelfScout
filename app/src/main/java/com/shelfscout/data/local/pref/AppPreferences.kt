@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import com.shelfscout.domain.trending.TasteSuggester
 
 enum class ThemeMode(val label: String) { System("System"), Light("Light"), Dark("Dark") }
 
@@ -42,6 +43,7 @@ private val ShowPossibleKey = booleanPreferencesKey("show_possible_matches")
 private val VibrateKey = booleanPreferencesKey("vibrate_on_match")
 private val AutoFoundKey = booleanPreferencesKey("auto_mark_found")
 private val SearchHistoryKey = stringPreferencesKey("search_history")
+private val TasteViewsKey = stringPreferencesKey("taste_views")
 private const val MaxHistory = 12
 
 private inline fun <reified E : Enum<E>> String?.toEnum(default: E): E =
@@ -83,6 +85,13 @@ class AppPreferences(private val dataStore: DataStore<Preferences>) {
     }
 
     suspend fun clearSearchHistory() { dataStore.edit { it.remove(SearchHistoryKey) } }
+
+    /** How many times each genre or mood was opened on the Trending tab (name to count). */
+    val tasteViews: Flow<Map<String, Int>> = dataStore.data.map { p -> TasteSuggester.parse(p[TasteViewsKey]) }
+
+    suspend fun recordTasteView(name: String) {
+        dataStore.edit { p -> p[TasteViewsKey] = TasteSuggester.bump(p[TasteViewsKey], name) }
+    }
 
     suspend fun setTheme(v: ThemeMode) { dataStore.edit { it[ThemeKey] = v.name } }
     suspend fun setScanSpeed(v: ScanSpeed) { dataStore.edit { it[ScanSpeedKey] = v.name } }

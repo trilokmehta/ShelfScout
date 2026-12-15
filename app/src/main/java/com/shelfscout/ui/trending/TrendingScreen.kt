@@ -110,6 +110,7 @@ fun TrendingScreen(modifier: Modifier = Modifier) {
     }
 
     val shelves by viewModel.shelves.collectAsStateWithLifecycle()
+    val suggestions by viewModel.suggestions.collectAsStateWithLifecycle()
     val tab by viewModel.tab.collectAsStateWithLifecycle()
     val authorsState by viewModel.authors.collectAsStateWithLifecycle()
     val authorPage by viewModel.authorPage.collectAsStateWithLifecycle()
@@ -141,6 +142,24 @@ fun TrendingScreen(modifier: Modifier = Modifier) {
         } else {
             LazyColumn(contentPadding = PaddingValues(bottom = 24.dp)) {
                 item { SurpriseCard(picking, viewModel::surpriseMe) }
+                suggestions.taste?.takeIf { suggestions.loading || suggestions.books.isNotEmpty() }?.let { t ->
+                    item(key = "suggest") {
+                        Column {
+                            SectionTitle("Suggested for you", "Based on the ${t.label} books you open")
+                            if (suggestions.loading) {
+                                Box(Modifier.fillMaxWidth().height(190.dp), contentAlignment = Alignment.Center) {
+                                    CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.5.dp)
+                                }
+                            } else {
+                                LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                    items(suggestions.books, key = { "sug_" + (it.providerId ?: it.title) }) { book ->
+                                        ShelfCard(book, rank = null, isAdded = isSaved(book), onOpen = { viewModel.openFromTaste(t, book) }, onAdd = { add(book) })
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
                 item { SectionTitle("Trending now", "Most opened by readers") }
                 item {
                     Row(
@@ -198,7 +217,7 @@ fun TrendingScreen(modifier: Modifier = Modifier) {
                                     books.isEmpty() -> TextButton(onClick = { viewModel.retryShelf(taste) }, modifier = Modifier.padding(start = 12.dp)) { Text("Couldn't load \u2014 tap to retry") }
                                     else -> LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                                         items(books, key = { "s_${taste.name}_" + (it.providerId ?: it.title) }) { book ->
-                                            ShelfCard(book, rank = null, isAdded = isSaved(book), onOpen = { viewModel.open(book) }, onAdd = { add(book) })
+                                            ShelfCard(book, rank = null, isAdded = isSaved(book), onOpen = { viewModel.openFromTaste(taste, book) }, onAdd = { add(book) })
                                         }
                                     }
                                 }
