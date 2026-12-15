@@ -285,6 +285,7 @@ fun LanguageMenu(current: String, onPick: (String) -> Unit, modifier: Modifier =
             onValueChange = {},
             readOnly = true,
             label = { Text("Language") },
+            singleLine = true,
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) },
             modifier = Modifier.menuAnchor().fillMaxWidth()
         )
@@ -305,6 +306,7 @@ fun SortMenu(current: FreeSort, onPick: (FreeSort) -> Unit, modifier: Modifier =
             onValueChange = {},
             readOnly = true,
             label = { Text("Sort") },
+            singleLine = true,
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) },
             modifier = Modifier.menuAnchor().fillMaxWidth()
         )
