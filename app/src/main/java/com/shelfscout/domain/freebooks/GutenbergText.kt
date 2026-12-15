@@ -18,7 +18,7 @@ object GutenbergText {
      * is missing the text on that side is kept as it is.
      */
     fun trimBoilerplate(raw: String): String {
-        val text = raw.removePrefix("﻿").replace("\r\n", "\n").replace('\r', '\n')
+        val text = raw.removePrefix("").replace("\r\n", "\n").replace('\r', '\n')
         val start = startMarker.find(text)
         val afterStart = if (start != null) text.substring(start.range.last + 1) else text
         val end = endMarker.find(afterStart)
@@ -31,7 +31,7 @@ object GutenbergText {
      * stream pages, and error pages, all start with markup. A leading BOM and whitespace are ignored.
      */
     fun looksLikeHtml(raw: String): Boolean {
-        val head = raw.removePrefix("﻿").trimStart().take(64).lowercase()
+        val head = raw.removePrefix("").trimStart().take(64).lowercase()
         return head.startsWith("<!doctype") || head.startsWith("<html")
     }
 
