@@ -62,8 +62,6 @@ import com.shelfscout.ui.common.StatusPill
 
 @Composable
 fun HomeScreen(
-    onFoundSelected: () -> Unit,
-    onSettingsSelected: () -> Unit,
     onScan: () -> Unit,
     onDiscover: () -> Unit,
     modifier: Modifier = Modifier
