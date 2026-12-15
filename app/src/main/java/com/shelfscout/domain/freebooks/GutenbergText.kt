@@ -55,8 +55,29 @@ object GutenbergText {
         val words = p.split(' ').filter { it.isNotEmpty() }
         if (words.any { it.length > 20 }) return false
         val real = words.count { w -> w.length >= 2 && w.all { it.isLetter() || it in ".,;:!?'\"-()" } }
-        return real >= 3 && real.toDouble() / words.size >= 0.7
+        if (real < 3 || real.toDouble() / words.size < 0.7) return false
+        // Fragments like "ic", "Bl", "SI" that are not real short words are scan debris.
+        val fragments = words.count { w ->
+            val t = w.trim('.', ',', ';', ':', '!', '?', '\'', '"', '(', ')', '-').lowercase()
+            t.length <= 2 && t.isNotEmpty() && t !in shortWords
+        }
+        if (fragments.toDouble() / words.size > 0.2) return false
+        // Long all-caps runs are normally noise; real headings are short or use common words.
+        val upper = p.count { it.isUpperCase() }
+        if (words.size > 6 && upper.toDouble() / letters > 0.8) {
+            val common = words.count { it.lowercase().trim('.', ',', ';', ':', '!', '?') in commonWords }
+            if (common.toDouble() / words.size < 0.25) return false
+        }
+        return true
     }
+
+    private val shortWords = setOf(
+        "a", "i", "an", "as", "at", "be", "by", "do", "go", "he", "if", "in", "is", "it", "me", "my",
+        "no", "of", "on", "or", "so", "to", "up", "us", "we", "ye", "oh"
+    )
+    private val commonWords = shortWords + setOf(
+        "the", "and", "for", "with", "his", "her", "that", "this", "from", "are", "was", "not", "all", "but"
+    )
 
     /** Best-effort chapter headings such as "CHAPTER I. Down the Rabbit-Hole" or a lone roman numeral. */
     fun detectChapters(paragraphs: List<String>): List<Chapter> {
