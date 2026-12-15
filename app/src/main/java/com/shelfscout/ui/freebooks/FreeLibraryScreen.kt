@@ -248,7 +248,7 @@ fun FreeBookRow(book: FreeBook, onClick: () -> Unit) {
         Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        BookCover(localPath = null, url = book.coverUrl, modifier = Modifier.size(76.dp, 112.dp))
+        BookCover(localPath = null, url = book.coverUrl, modifier = Modifier.size(112.dp, 164.dp))
         Column(Modifier.padding(start = 12.dp).weight(1f)) {
             Text(book.title, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(book.primaryAuthor, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
