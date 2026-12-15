@@ -8,6 +8,7 @@ Every PR into `dev` adds one line under **Unreleased**. At release time, **Unrel
 ## [Unreleased]
 
 ### Added
+- My Shelf for books you own: a Shelf segment in Wishlist with cover shelves, list view, search, sort, status and shelf filters, "I bought it" on wishlist and found books, "Add to shelf" from book details, a Home card, and "On your shelf" badges when scanning (#7)
 - Trending tab Books | Authors toggle: trending and best-rated authors (genre and mood filters), author pages with bio and popular books (#10)
 - Search suggestions while typing in Discover: past searches, wishlist and found books, then Open Library, plus a "Did you mean" hint when nothing matches (#9)
 - Music tab in the bottom bar (placeholder screen) and a Wishlist bookmark icon in the header beside Settings (#12)

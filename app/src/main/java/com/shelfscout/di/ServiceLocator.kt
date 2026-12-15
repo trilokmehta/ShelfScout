@@ -10,6 +10,7 @@ import com.shelfscout.data.local.db.AppDatabase
 import com.shelfscout.data.local.db.dao.BookDao
 import com.shelfscout.data.local.db.dao.FoundBookDao
 import com.shelfscout.data.local.db.dao.ScanHistoryDao
+import com.shelfscout.data.local.db.dao.ShelfBookDao
 import com.shelfscout.data.local.db.dao.WishlistDao
 import com.shelfscout.data.local.image.CoverImageCache
 import com.shelfscout.data.local.pref.AppPreferences
@@ -17,6 +18,7 @@ import com.shelfscout.data.local.pref.DataStoreProvider
 import com.shelfscout.data.repository.BookRepository
 import com.shelfscout.data.repository.FoundBookRepository
 import com.shelfscout.data.repository.ScanHistoryRepository
+import com.shelfscout.data.repository.ShelfRepository
 import com.shelfscout.data.repository.WishlistRepository
 import com.shelfscout.recognition.engine.BookRecognitionEngine
 import com.shelfscout.recognition.model.BookReference
@@ -57,6 +59,7 @@ object ServiceLocator {
     private var wishlistRepository: WishlistRepository? = null
     private var foundBookRepository: FoundBookRepository? = null
     private var scanHistoryRepository: ScanHistoryRepository? = null
+    private var shelfRepository: ShelfRepository? = null
 
     fun init(context: Context) {
         val appContext = context.applicationContext
@@ -69,6 +72,7 @@ object ServiceLocator {
     val wishlistDao: WishlistDao get() = database.wishlistDao()
     val foundBookDao: FoundBookDao get() = database.foundBookDao()
     val scanHistoryDao: ScanHistoryDao get() = database.scanHistoryDao()
+    val shelfBookDao: ShelfBookDao get() = database.shelfBookDao()
 
     fun bookRepository(): BookRepository =
         bookRepository ?: run {
@@ -94,6 +98,9 @@ object ServiceLocator {
         scanHistoryRepository ?: run {
             com.shelfscout.data.repository.ScanHistoryRepositoryImpl(scanHistoryDao).also { scanHistoryRepository = it }
         }
+
+    fun shelfRepository(): ShelfRepository =
+        shelfRepository ?: com.shelfscout.data.repository.ShelfRepositoryImpl(shelfBookDao).also { shelfRepository = it }
 
     fun preferences(): AppPreferences = preferences
 

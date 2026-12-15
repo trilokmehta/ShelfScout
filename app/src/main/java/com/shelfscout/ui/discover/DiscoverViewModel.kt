@@ -195,6 +195,23 @@ class DiscoverViewModel : ViewModel() {
         return (titles + authors).map { Suggestion(it, SuggestionSource.Online) }
     }
 
+    private val shelfRepository = ServiceLocator.shelfRepository()
+
+    /** Books the user owns, live. Used to show "On your shelf" in the details sheet. */
+    val shelf: StateFlow<List<com.shelfscout.domain.model.ShelfItem>> =
+        shelfRepository.observeShelf().stateIn(viewModelScope, kotlinx.coroutines.flow.SharingStarted.Eagerly, emptyList())
+
+    /** Saves the book, adds it to the shelf, and caches its cover in the background. */
+    suspend fun addToShelf(book: BookDomain): Long = kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
+        val bookId = bookRepository.saveBook(book)
+        val entryId = shelfRepository.addToShelf(bookId)
+        ServiceLocator.appScope.launch {
+            bookRepository.cacheCover(book)?.let { bookRepository.updateCoverPath(bookId, it) }
+            bookRepository.enrichBook(bookId)
+        }
+        entryId
+    }
+
     /** Saves immediately and can't be cancelled by leaving the screen; the cover downloads afterwards in the background. */
     suspend fun addToWishlist(book: BookDomain): Long = kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
         val bookId = bookRepository.saveBook(book)

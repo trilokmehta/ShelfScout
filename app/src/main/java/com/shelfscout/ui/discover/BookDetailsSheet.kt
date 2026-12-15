@@ -50,7 +50,9 @@ fun BookDetailsSheet(
     onAdd: () -> Unit,
     onDismiss: () -> Unit,
     headline: String? = null,
-    extraAction: (@Composable () -> Unit)? = null
+    extraAction: (@Composable () -> Unit)? = null,
+    onShelf: Boolean = false,
+    onAddToShelf: (() -> Unit)? = null
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val context = LocalContext.current
@@ -93,6 +95,16 @@ fun BookDetailsSheet(
                 }
             } else {
                 Button(onClick = onAdd, modifier = Modifier.fillMaxWidth()) { Text("Add to wishlist") }
+            }
+            onAddToShelf?.let { addToShelf ->
+                Spacer(Modifier.height(8.dp))
+                if (onShelf) {
+                    FilledTonalButton(onClick = {}, enabled = false, modifier = Modifier.fillMaxWidth()) {
+                        Icon(Icons.Filled.Check, contentDescription = null); Text("  On your shelf")
+                    }
+                } else {
+                    OutlinedButton(onClick = addToShelf, modifier = Modifier.fillMaxWidth()) { Text("Add to shelf") }
+                }
             }
             extraAction?.let { Spacer(Modifier.height(8.dp)); it() }
 

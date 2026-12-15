@@ -3,6 +3,7 @@ package com.shelfscout.ui.wishlist
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.shelfscout.data.repository.FoundBookRepository
+import com.shelfscout.data.repository.ShelfRepository
 import com.shelfscout.data.repository.WishlistRepository
 import com.shelfscout.di.ServiceLocator
 import com.shelfscout.domain.model.WishlistItem
@@ -14,6 +15,7 @@ import kotlinx.coroutines.launch
 class WishlistViewModel : ViewModel() {
     private val wishlistRepository: WishlistRepository = ServiceLocator.wishlistRepository()
     private val foundRepository: FoundBookRepository = ServiceLocator.foundBookRepository()
+    private val shelfRepository: ShelfRepository = ServiceLocator.shelfRepository()
 
     /** Live: updates by itself when books are added, edited, or their covers finish downloading. */
     val items: StateFlow<List<WishlistItem>> =
@@ -25,6 +27,17 @@ class WishlistViewModel : ViewModel() {
         viewModelScope.launch {
             wishlistRepository.updateStatus(item.entryId, status)
             if (status == "found") foundRepository.addFoundRecord(item.bookId, 100f, "manual")
+        }
+    }
+
+    /** "I bought it": marks the wishlist entry purchased, updates any found record, and puts the book on the shelf. */
+    fun markBought(item: WishlistItem) {
+        viewModelScope.launch {
+            wishlistRepository.updateStatus(item.entryId, "purchased")
+            foundRepository.getFoundRecords()
+                .filter { it.bookId == item.bookId && it.purchaseStatus != "purchased" }
+                .forEach { foundRepository.updatePurchaseStatus(it.id, "purchased") }
+            shelfRepository.addToShelf(item.bookId)
         }
     }
 

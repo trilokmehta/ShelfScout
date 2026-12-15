@@ -29,6 +29,11 @@ enum class ScanMode { Live, Photo }
 
 class ScanViewModel : ViewModel() {
     private val wishlistRepository: WishlistRepository = ServiceLocator.wishlistRepository()
+    private val shelfRepository = ServiceLocator.shelfRepository()
+
+    private val _ownedBookIds = MutableStateFlow<Set<Long>>(emptySet())
+    /** Books already on the user's shelf: shown with an "On your shelf" badge and never auto-marked found. */
+    val ownedBookIds: StateFlow<Set<Long>> = _ownedBookIds.asStateFlow()
 
     private var engine: BookRecognitionEngine? = null
     private var currentRefs: List<BookReference> = emptyList()
@@ -38,23 +43,31 @@ class ScanViewModel : ViewModel() {
     private val _wishlistCount = MutableStateFlow(0)
     val wishlistCount: StateFlow<Int> = _wishlistCount.asStateFlow()
 
-    fun setWishlistItems(allItems: List<WishlistItem>) {
+    /** Builds matcher references from wishlist books plus shelf books that are not already on the wishlist list. */
+    fun setWishlistItems(allItems: List<WishlistItem>, shelfItems: List<com.shelfscout.domain.model.ShelfItem> = emptyList()) {
         val items = allItems.filter { it.status != "purchased" }
         _wishlistCount.value = items.size
-        currentRefs = items.map { item ->
-            BookReference(
-                id = item.bookId,
-                title = item.title,
-                normalizedTitle = com.shelfscout.recognition.text.TextNormalizer.normalize(item.title),
-                authors = item.authors,
-                isbn10 = null,
-                isbn13 = item.isbn13?.substringBefore(','),
-                isbns = item.isbn13?.split(',')?.filter { it.isNotBlank() }.orEmpty(),
-                coverPath = item.coverLocalPath
-            )
+        val wishlistRefs = items.map { item ->
+            reference(item.bookId, item.title, item.authors, item.isbn13, item.coverLocalPath)
         }
+        val seen = wishlistRefs.map { it.id }.toSet()
+        val shelfRefs = shelfItems.filter { it.bookId !in seen }.map { item ->
+            reference(item.bookId, item.title, item.authors, item.isbn13, item.coverLocalPath)
+        }
+        currentRefs = wishlistRefs + shelfRefs
         engine = ServiceLocator.recognitionEngine(currentRefs)
     }
+
+    private fun reference(bookId: Long, title: String, authors: List<String>, isbn13: String?, coverPath: String?) = BookReference(
+        id = bookId,
+        title = title,
+        normalizedTitle = com.shelfscout.recognition.text.TextNormalizer.normalize(title),
+        authors = authors,
+        isbn10 = null,
+        isbn13 = isbn13?.substringBefore(','),
+        isbns = isbn13?.split(',')?.filter { it.isNotBlank() }.orEmpty(),
+        coverPath = coverPath
+    )
 
     private val _uiState = MutableStateFlow(ScanUiState())
     val uiState: StateFlow<ScanUiState> = _uiState.asStateFlow()
@@ -67,7 +80,9 @@ class ScanViewModel : ViewModel() {
         val items = wishlistRepository.getWishlistItems()
         // older entries may lack ISBNs or a high-res cover: fetch them in the background for next time
         items.filter { it.isbn13 == null }.forEach { ServiceLocator.appScope.launch { ServiceLocator.bookRepository().enrichBook(it.bookId) } }
-        setWishlistItems(items)
+        val shelf = shelfRepository.getShelf()
+        _ownedBookIds.value = shelf.map { it.bookId }.toSet()
+        setWishlistItems(items, shelf)
     }
 
     fun setScanning(scanning: Boolean) {
@@ -123,7 +138,8 @@ class ScanViewModel : ViewModel() {
     private suspend fun recordFound(matches: List<MatchResult>) {
         mergeSession(matches)
         if (!ServiceLocator.settings.value.autoMarkFound) return
-        matches.filter { it.level == com.shelfscout.recognition.model.MatchLevel.Strong && recorded.add(it.bookId) }.forEach { m ->
+        // a book already on the shelf is owned, so a scan should not record it as a new find
+        matches.filter { it.level == com.shelfscout.recognition.model.MatchLevel.Strong && it.bookId !in _ownedBookIds.value && recorded.add(it.bookId) }.forEach { m ->
             ServiceLocator.foundBookRepository().addFoundRecord(m.bookId, m.confidence, m.method)
             wishlistRepository.getEntryByBookId(m.bookId)?.let { wishlistRepository.updateStatus(it.id, "found") }
         }

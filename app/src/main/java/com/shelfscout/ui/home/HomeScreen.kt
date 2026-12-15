@@ -64,10 +64,12 @@ import com.shelfscout.ui.common.StatusPill
 fun HomeScreen(
     onScan: () -> Unit,
     onDiscover: () -> Unit,
+    onShelf: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val viewModel = viewModel<HomeViewModel>()
     val items by viewModel.wishlistItems.collectAsStateWithLifecycle()
+    val shelf by viewModel.shelfItems.collectAsStateWithLifecycle()
 
     LaunchedEffect(Unit) { viewModel.load() }
 
@@ -128,6 +130,7 @@ fun HomeScreen(
                     }
                 }
             }
+            item { MyShelfCard(shelf = shelf, onOpen = onShelf) }
             item { SectionTitle("Recently added") }
             if (items.isEmpty()) {
                 item {
@@ -155,6 +158,31 @@ fun HomeScreen(
                             StatusPill(book.status)
                         }
                     }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MyShelfCard(shelf: List<com.shelfscout.domain.model.ShelfItem>, onOpen: () -> Unit) {
+    Surface(
+        tonalElevation = 1.dp,
+        shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).clickable(onClick = onOpen)
+    ) {
+        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("My Shelf", style = MaterialTheme.typography.titleMedium)
+                Text(
+                    if (shelf.isEmpty()) "Books you own, in one place" else "${shelf.size} book${if (shelf.size == 1) "" else "s"} owned",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy((-12).dp)) {
+                shelf.take(3).forEach { item ->
+                    BookCover(localPath = item.coverLocalPath, modifier = Modifier.size(width = 36.dp, height = 52.dp))
                 }
             }
         }

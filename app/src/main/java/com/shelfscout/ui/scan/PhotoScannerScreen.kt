@@ -178,6 +178,7 @@ fun PhotoScannerScreen(modifier: Modifier = Modifier) {
             ResultSheet(
                 matches = matches,
                 coverFor = viewModel::coverFor,
+                ownedIds = viewModel.ownedBookIds.value,
                 idleHint = "No wishlist books found in this photo. Get closer, keep the cover or barcode in focus and well lit.",
                 modifier = Modifier.align(Alignment.BottomCenter),
                 footer = {

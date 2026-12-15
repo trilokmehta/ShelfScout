@@ -113,7 +113,7 @@ private fun methodLabel(method: String): String = method.split("+").joinToString
 }
 
 @Composable
-fun MatchCard(match: MatchResult, coverPath: String?, modifier: Modifier = Modifier) {
+fun MatchCard(match: MatchResult, coverPath: String?, modifier: Modifier = Modifier, owned: Boolean = false) {
     val openDetails = com.shelfscout.ui.common.LocalOpenBookDetails.current
     val strong = match.level == MatchLevel.Strong
     val color = if (strong) StrongMatchGreen else PossibleMatchAmber
@@ -140,6 +140,14 @@ fun MatchCard(match: MatchResult, coverPath: String?, modifier: Modifier = Modif
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 2.dp)
                 )
+                if (owned) {
+                    Text(
+                        "On your shelf",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = StrongMatchGreen,
+                        modifier = Modifier.padding(top = 2.dp)
+                    )
+                }
             }
             Column(horizontalAlignment = Alignment.End) {
                 Text("${match.confidence.toInt()}%", style = MaterialTheme.typography.titleLarge, color = color)
@@ -158,6 +166,7 @@ fun ResultSheet(
     modifier: Modifier = Modifier,
     heading: String = "${matches.size} wishlist book${if (matches.size == 1) "" else "s"} spotted",
     onClear: (() -> Unit)? = null,
+    ownedIds: Set<Long> = emptySet(),
     footer: @Composable () -> Unit = {}
 ) {
     var collapsed by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
@@ -204,7 +213,7 @@ fun ResultSheet(
                 Column(
                     Modifier.heightIn(max = 260.dp).verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) { matches.forEach { MatchCard(it, coverFor(it.bookId)) } }
+                ) { matches.forEach { MatchCard(it, coverFor(it.bookId), owned = it.bookId in ownedIds) } }
             }
             if (!collapsed) footer()
         }
