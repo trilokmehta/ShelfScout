@@ -2,6 +2,7 @@
 package com.shelfscout.music.playback
 
 import android.app.PendingIntent
+import android.annotation.SuppressLint
 import android.content.Intent
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
@@ -18,6 +19,8 @@ import androidx.media3.session.MediaSessionService
 class MusicPlaybackService : MediaSessionService() {
     private var session: MediaSession? = null
 
+    // Lint flags the unstable load-control builder even with OptIn; the call is intentional (faster start).
+    @SuppressLint("UnsafeOptInUsageError")
     override fun onCreate() {
         super.onCreate()
         val player = ExoPlayer.Builder(this)
