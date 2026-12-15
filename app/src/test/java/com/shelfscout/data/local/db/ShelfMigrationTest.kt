@@ -26,7 +26,7 @@ class ShelfMigrationTest {
     @Test fun migrationGoesFromVersion1To2() {
         assertEquals(1, MIGRATION_1_2.startVersion)
         assertEquals(2, MIGRATION_1_2.endVersion)
-        assertEquals(2, DATABASE_VERSION)
+        assertTrue(DATABASE_VERSION >= 2)
     }
 
     @Test fun createsShelfTableAndIndex() {

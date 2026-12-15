@@ -38,8 +38,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import com.shelfscout.di.ServiceLocator
+import com.shelfscout.domain.freebooks.FreeBook
 import com.shelfscout.domain.model.BookDetails
 import com.shelfscout.ui.common.BookCover
+import com.shelfscout.ui.freebooks.FreeBadge
+import com.shelfscout.ui.freebooks.LocalOpenReader
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.getValue
 
 /** Bottom sheet with everything Open Library knows about the tapped book. */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -58,11 +64,17 @@ fun BookDetailsSheet(
     val context = LocalContext.current
     val book = state.book
     val d = state.details
+    // Free public domain edition, matched by title and author. Null while loading or when none exists.
+    val freeBook by produceState<FreeBook?>(null, book.title, book.authors) {
+        value = ServiceLocator.freeBookRepository().findFreeEdition(book.title, book.authors)
+    }
+    val openReader = LocalOpenReader.current
 
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         Column(
             Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).navigationBarsPadding().padding(bottom = 24.dp)
         ) {
+            if (freeBook != null) FreeBadge(Modifier.padding(bottom = 8.dp))
             headline?.let {
                 Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.primaryContainer, modifier = Modifier.padding(bottom = 12.dp)) {
                     Text(it, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp))
@@ -107,6 +119,16 @@ fun BookDetailsSheet(
                 }
             }
             extraAction?.let { Spacer(Modifier.height(8.dp)); it() }
+            freeBook?.let { free ->
+                Spacer(Modifier.height(8.dp))
+                OutlinedButton(
+                    onClick = {
+                        onDismiss()
+                        openReader(free.key)
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text("Read free") }
+            }
 
             when {
                 state.loading -> Row(Modifier.fillMaxWidth().padding(vertical = 28.dp), horizontalArrangement = Arrangement.Center) {

@@ -8,6 +8,7 @@ Every PR into `dev` adds one line under **Unreleased**. At release time, **Unrel
 ## [Unreleased]
 
 ### Added
+- Free books library: public domain books from Project Gutenberg (Open Library fallback) with categories, search, sort, language filter, Surprise me, an in-app reader with keep-offline and reading progress, "Continue reading" on Home, and a "Free" badge in book details (#11)
 - My Shelf for books you own: a Shelf segment in Wishlist with cover shelves, list view, search, sort, status and shelf filters, "I bought it" on wishlist and found books, "Add to shelf" from book details, a Home card, and "On your shelf" badges when scanning (#7)
 - Marking a book Purchased from the status menu now puts it on My Shelf, and books already marked Purchased are added on open (#7)
 - My Shelf covers show whole book covers on wooden shelf planks, with a count per shelf (#7)

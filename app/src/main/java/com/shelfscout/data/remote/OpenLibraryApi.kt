@@ -27,6 +27,18 @@ interface OpenLibraryApi {
         @Query("limit") limit: Int = 20
     ): com.shelfscout.data.remote.model.OpenLibraryTrendingResponse
 
+    /**
+     * Open Library search limited to books with public ebook access, optionally by subject. Used as the
+     * fallback when Gutendex is unavailable. Results carry [ia] identifiers for Internet Archive full text.
+     */
+    @GET("search.json")
+    suspend fun searchPublicEbooks(
+        @Query("q") query: String = "ebook_access:public",
+        @Query("subject") subject: String? = null,
+        @Query("limit") limit: Int = 30,
+        @Query("fields") fields: String = "key,title,author_name,first_publish_year,ebook_access,has_fulltext,ia,language"
+    ): OpenLibrarySearchResponse
+
     @GET("works/{key}.json")
     suspend fun getWork(@Path("key") key: String): OpenLibraryWorkResponse
 

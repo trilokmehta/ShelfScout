@@ -68,6 +68,40 @@ object ServiceLocator {
     /** Open Library client for small, direct requests such as search suggestions. */
     fun openLibraryApi(): OpenLibraryApi = api
 
+    /** Free-book client: 10 second timeouts, HTTPS only. */
+    private val freeBooksClient: okhttp3.OkHttpClient by lazy {
+        okhttp3.OkHttpClient.Builder()
+            .connectTimeout(10, java.util.concurrent.TimeUnit.SECONDS)
+            .readTimeout(10, java.util.concurrent.TimeUnit.SECONDS)
+            .callTimeout(20, java.util.concurrent.TimeUnit.SECONDS)
+            .build()
+    }
+
+    private val gutendexApi: com.shelfscout.data.remote.GutendexApi by lazy {
+        Retrofit.Builder()
+            .client(freeBooksClient)
+            .baseUrl("https://gutendex.com/")
+            .addConverterFactory(Json { ignoreUnknownKeys = true }.asConverterFactory("application/json".toMediaType()))
+            .build()
+            .create(com.shelfscout.data.remote.GutendexApi::class.java)
+    }
+
+    private var freeBookRepository: com.shelfscout.data.repository.FreeBookRepository? = null
+    private var readingProgressRepository: com.shelfscout.data.repository.ReadingProgressRepository? = null
+
+    /** Free public domain books (Gutendex first, Open Library fallback). */
+    fun freeBookRepository(): com.shelfscout.data.repository.FreeBookRepository =
+        freeBookRepository ?: com.shelfscout.data.repository.FreeBookRepositoryImpl(
+            gutendex = gutendexApi,
+            openLibrary = api,
+            downloader = com.shelfscout.data.remote.TextDownloader(freeBooksClient),
+            offlineDir = java.io.File(applicationContext.filesDir, "free_books")
+        ).also { freeBookRepository = it }
+
+    fun readingProgressRepository(): com.shelfscout.data.repository.ReadingProgressRepository =
+        readingProgressRepository ?: com.shelfscout.data.repository.ReadingProgressRepositoryImpl(database.readingProgressDao())
+            .also { readingProgressRepository = it }
+
     private var bookRepository: BookRepository? = null
     private var wishlistRepository: WishlistRepository? = null
     private var foundBookRepository: FoundBookRepository? = null

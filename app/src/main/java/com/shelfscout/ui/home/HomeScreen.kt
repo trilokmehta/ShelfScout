@@ -67,11 +67,14 @@ fun HomeScreen(
     onDiscover: () -> Unit,
     onShelf: () -> Unit = {},
     onMusic: () -> Unit = {},
+    onFreeBooks: () -> Unit = {},
+    onContinueReading: (String) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val viewModel = viewModel<HomeViewModel>()
     val items by viewModel.wishlistItems.collectAsStateWithLifecycle()
     val shelf by viewModel.shelfItems.collectAsStateWithLifecycle()
+    val reading by viewModel.continueReading.collectAsStateWithLifecycle()
 
     LaunchedEffect(Unit) { viewModel.load() }
 
@@ -137,6 +140,45 @@ fun HomeScreen(
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
+                        }
+                    }
+                }
+            }
+            item {
+                Surface(
+                    onClick = onFreeBooks,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                    shape = RoundedCornerShape(20.dp),
+                    color = MaterialTheme.colorScheme.surfaceVariant
+                ) {
+                    Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Filled.Book, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                        Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text("Free books to read", style = MaterialTheme.typography.titleSmall)
+                            Text(
+                                "Public domain classics and more, read in the app.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
+            }
+            reading?.let { progress ->
+                item {
+                    Surface(
+                        onClick = { onContinueReading(progress.bookKey) },
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                        shape = RoundedCornerShape(20.dp),
+                        color = MaterialTheme.colorScheme.secondaryContainer
+                    ) {
+                        Column(Modifier.padding(16.dp)) {
+                            Text("Continue reading", style = MaterialTheme.typography.labelLarge)
+                            Text(progress.title, style = MaterialTheme.typography.titleSmall, maxLines = 1)
+                            progress.author?.let {
+                                Text(it, style = MaterialTheme.typography.bodySmall, maxLines = 1)
+                            }
                         }
                     }
                 }
