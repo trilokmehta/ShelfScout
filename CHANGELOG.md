@@ -14,6 +14,7 @@ Every PR into `dev` adds one line under **Unreleased**. At release time, **Unrel
 
 ### Fixed
 - Free books reader no longer shows stray marks such as a lone "I" or "v" from page layout
+- Free books language and sort fields are now the same height and stay on one line
 
 ### Changed
 - Free books reader title is bold; Free books header title, subtitle and "Browse by category" are bolder
