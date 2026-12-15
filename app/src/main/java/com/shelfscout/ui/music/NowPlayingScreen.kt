@@ -1,5 +1,7 @@
 package com.shelfscout.ui.music
 
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -62,15 +64,17 @@ fun NowPlayingScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     val position = state.positionMs
     val fraction = if (duration > 0) (position.toFloat() / duration).coerceIn(0f, 1f) else 0f
 
-    Column(
+    // Lazy list so a long queue (up to the whole playlist) is composed only as rows scroll into view.
+    LazyColumn(
         modifier = modifier
             .fillMaxSize()
             .statusBarsPadding()
-            .verticalScroll(rememberScrollState())
             .navigationBarsPadding()
             .padding(horizontal = 24.dp, vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
+        item {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) {
                 Icon(Icons.Filled.KeyboardArrowDown, contentDescription = "Back")
@@ -161,14 +165,16 @@ fun NowPlayingScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
 
         HorizontalDivider(Modifier.padding(vertical = 16.dp))
         Text("Queue", style = MaterialTheme.typography.titleSmall, modifier = Modifier.fillMaxWidth())
-        state.queue.forEachIndexed { index, item ->
+        }
+        }
+        itemsIndexed(state.queue) { index, item ->
             TrackRow(
                 track = item,
                 isCurrent = index == state.index,
                 onClick = { MusicPlayer.playItem(index) }
             )
         }
-        Spacer(Modifier.height(24.dp))
+        item { Spacer(Modifier.height(24.dp)) }
     }
 }
 
