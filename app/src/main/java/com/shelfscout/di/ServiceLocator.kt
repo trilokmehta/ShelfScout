@@ -50,6 +50,9 @@ object ServiceLocator {
             .create(OpenLibraryApi::class.java)
     }
 
+    /** Open Library client for small, direct requests such as search suggestions. */
+    fun openLibraryApi(): OpenLibraryApi = api
+
     private var bookRepository: BookRepository? = null
     private var wishlistRepository: WishlistRepository? = null
     private var foundBookRepository: FoundBookRepository? = null
