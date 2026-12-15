@@ -3,6 +3,7 @@ package com.shelfscout.data.update
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.provider.Settings
 import androidx.core.content.FileProvider
 import kotlinx.coroutines.Dispatchers
@@ -15,8 +16,12 @@ import java.net.URL
 object UpdateInstaller {
     private const val UPDATE_DIR = "updates"
 
-    /** True when the user has allowed this app to install packages (Settings > Install unknown apps). */
-    fun canInstall(context: Context): Boolean = context.packageManager.canRequestPackageInstalls()
+    /**
+     * True when the user has allowed this app to install packages (Settings > Install unknown apps).
+     * Before Android 8 (API 26) there is no per-app permission, so this is always true.
+     */
+    fun canInstall(context: Context): Boolean =
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.O || context.packageManager.canRequestPackageInstalls()
 
     /** Settings page where the user turns on "Install unknown apps" for ShelfScout. */
     fun allowInstallsIntent(context: Context): Intent =
