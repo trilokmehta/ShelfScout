@@ -57,6 +57,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.exifinterface.media.ExifInterface
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.shelfscout.recognition.model.MatchResult
 import com.shelfscout.ui.common.EmptyState
@@ -69,6 +70,7 @@ import java.io.File
 @Composable
 fun PhotoScannerScreen(modifier: Modifier = Modifier) {
     val viewModel = viewModel<ScanViewModel>()
+    val ownedIds by viewModel.ownedBookIds.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val scope = rememberCoroutineScope()
@@ -178,7 +180,7 @@ fun PhotoScannerScreen(modifier: Modifier = Modifier) {
             ResultSheet(
                 matches = matches,
                 coverFor = viewModel::coverFor,
-                ownedIds = viewModel.ownedBookIds.value,
+                ownedIds = ownedIds,
                 idleHint = "No wishlist books found in this photo. Get closer, keep the cover or barcode in focus and well lit.",
                 modifier = Modifier.align(Alignment.BottomCenter),
                 footer = {
