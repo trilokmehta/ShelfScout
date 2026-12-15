@@ -1,5 +1,6 @@
 package com.shelfscout.ui.discover
 
+import com.shelfscout.domain.shelf.holds
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -83,6 +84,7 @@ fun DiscoverScreen(modifier: Modifier = Modifier) {
     /** Bottom edge of the search box in this screen's coordinates; the dropdown hangs from it. */
     var fieldBottomPx by remember { mutableStateOf(0) }
     var added by remember { mutableStateOf(setOf<String>()) }
+    val shelfItems by viewModel.shelf.collectAsStateWithLifecycle()
 
     val wishlist by viewModel.wishlist.collectAsStateWithLifecycle()
     fun isSaved(b: BookDomain): Boolean =
@@ -108,7 +110,9 @@ fun DiscoverScreen(modifier: Modifier = Modifier) {
             state = sel,
             added = isSaved(sel.book),
             onAdd = { added = added + key; scope.launch { viewModel.addToWishlist(sel.book) } },
-            onDismiss = viewModel::closeDetails
+            onDismiss = viewModel::closeDetails,
+            onShelf = shelfItems.holds(sel.book),
+            onAddToShelf = { scope.launch { viewModel.addToShelf(sel.book) } }
         )
     }
 

@@ -59,6 +59,7 @@ object Screen {
     const val Music = "music"
     const val Scan = "scan"
     const val Found = "found"
+    const val Shelf = "shelf"
     const val Settings = "settings"
 }
 
@@ -154,7 +155,7 @@ fun AppNavigator() {
         val pad = Modifier.padding(bottom = innerPadding.calculateBottomPadding())
         androidx.compose.runtime.CompositionLocalProvider(
             com.shelfscout.ui.common.LocalOpenSettings provides (if (currentRoute == Screen.Settings) null else ({ navController.navigate(Screen.Settings) { launchSingleTop = true } })),
-            com.shelfscout.ui.common.LocalOpenWishlist provides (if (currentRoute == Screen.Wishlist || currentRoute == Screen.Found) null else ({ navController.navigate(Screen.Wishlist) { launchSingleTop = true } }))
+            com.shelfscout.ui.common.LocalOpenWishlist provides (if (currentRoute == Screen.Wishlist || currentRoute == Screen.Found || currentRoute == Screen.Shelf) null else ({ navController.navigate(Screen.Wishlist) { launchSingleTop = true } }))
         ) {
         com.shelfscout.ui.common.BookDetailsHost {
         NavHost(
@@ -168,6 +169,7 @@ fun AppNavigator() {
                 HomeScreen(
                     onScan = { navController.navigate(Screen.Scan) { launchSingleTop = true } },
                     onDiscover = { navController.navigate(Screen.Discover) { launchSingleTop = true } },
+                    onShelf = { navController.navigate(Screen.Shelf) { launchSingleTop = true } },
                     modifier = pad
                 )
             }
@@ -177,6 +179,7 @@ fun AppNavigator() {
             composable(Screen.Music) { MusicScreen(modifier = pad) }
             composable(Screen.Scan) { ScanScreen(modifier = pad) }
             composable(Screen.Found) { FoundScreen(modifier = pad) }
+            composable(Screen.Shelf) { WishlistScreen(modifier = pad, initialSegment = 2) }
             composable(Screen.Settings) { SettingsScreen(modifier = pad) }
         }
         }

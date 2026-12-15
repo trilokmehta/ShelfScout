@@ -72,7 +72,7 @@ fun FoundScreen(modifier: Modifier = Modifier, showHeader: Boolean = true) {
                                 StatusPill(if (r.purchaseStatus == "purchased") "purchased" else "found")
                             }
                             Row {
-                                if (r.purchaseStatus != "purchased") TextButton(onClick = { viewModel.markPurchased(r) }) { Text("Mark purchased") }
+                                if (r.purchaseStatus != "purchased") TextButton(onClick = { viewModel.markPurchased(r) }) { Text("I bought it") }
                                 TextButton(onClick = { viewModel.remove(r) }) { Text("Not found") }
                             }
                         }

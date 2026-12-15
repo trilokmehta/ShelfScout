@@ -57,6 +57,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 fun LiveScannerScreen(modifier: Modifier = Modifier) {
     val viewModel = viewModel<ScanViewModel>()
     val wishlistCount by viewModel.wishlistCount.collectAsStateWithLifecycle()
+    val ownedIds by viewModel.ownedBookIds.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val haptic = LocalHapticFeedback.current
@@ -175,6 +176,7 @@ fun LiveScannerScreen(modifier: Modifier = Modifier) {
             heading = "Found this scan (${session.size})",
             onClear = { viewModel.clearSession(); seen.clear() },
             coverFor = viewModel::coverFor,
+            ownedIds = ownedIds,
             idleHint = if (wishlistCount == 0) "Your wishlist is empty, so there's nothing to look for yet."
             else "Aim at a cover, a spine or a barcode and hold steady.",
             modifier = Modifier.align(Alignment.BottomCenter).onSizeChanged { sheetPx = it.height }

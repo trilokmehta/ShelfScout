@@ -63,3 +63,17 @@ data class BookDetails(
     val coverUrl: String?,
     val openLibraryUrl: String?
 )
+
+/** A book the user owns, shown on My Shelf. [status] is unread, reading or read; [shelfName] null means unsorted. */
+data class ShelfItem(
+    val entryId: Long,
+    val bookId: Long,
+    val title: String,
+    val authors: List<String>,
+    val isbn13: String?,
+    val publicationYear: Int?,
+    val coverLocalPath: String?,
+    val status: String,
+    val addedAt: Long,
+    val shelfName: String?
+)
