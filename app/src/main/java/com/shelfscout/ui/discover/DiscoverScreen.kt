@@ -120,7 +120,7 @@ fun DiscoverScreen(modifier: Modifier = Modifier) {
 
     Box(modifier = modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize()) {
-            ScreenHeader("Discover", "Search Open Library", illustration = { SearchIllustration(size = 60.dp) })
+            ScreenHeader("Discover", "Search Open Library")
             OutlinedTextField(
                 value = query,
                 onValueChange = {

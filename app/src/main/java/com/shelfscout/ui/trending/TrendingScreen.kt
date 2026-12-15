@@ -110,7 +110,7 @@ fun TrendingScreen(modifier: Modifier = Modifier) {
     val authorPage by viewModel.authorPage.collectAsStateWithLifecycle()
     BackHandler(enabled = tab == TrendingTab.Authors && authorPage != null, onBack = viewModel::closeAuthor)
     Column(modifier.fillMaxSize()) {
-        ScreenHeader("Trending", "What readers are opening right now", illustration = { TrendingIllustration(size = 60.dp) })
+        ScreenHeader("Trending", "What readers are opening right now")
         TabToggle(tab, viewModel::selectTab)
         if (tab == TrendingTab.Authors) {
             val page = authorPage

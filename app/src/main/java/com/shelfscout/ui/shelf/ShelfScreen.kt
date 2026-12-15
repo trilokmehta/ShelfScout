@@ -82,6 +82,7 @@ fun ShelfScreen(modifier: Modifier = Modifier, viewModel: ShelfViewModel = viewM
                 placeholder = { Text("Search your shelf") },
                 leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                 singleLine = true,
+                shape = RoundedCornerShape(50),
                 modifier = Modifier.weight(1f)
             )
             SortMenu(sort) { viewModel.sort.value = it }
@@ -93,8 +94,8 @@ fun ShelfScreen(modifier: Modifier = Modifier, viewModel: ShelfViewModel = viewM
             }
         }
         Row(
-            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             FilterChip(selected = status == null, onClick = { viewModel.statusFilter.value = null }, label = { Text("Any status") })
             ShelfStatus.all.forEach { s ->
@@ -103,7 +104,7 @@ fun ShelfScreen(modifier: Modifier = Modifier, viewModel: ShelfViewModel = viewM
         }
         Row(
             Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(bottom = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             FilterChip(selected = shelf == null, onClick = { viewModel.shelfFilter.value = null }, label = { Text("All shelves") })
             FilterChip(selected = shelf == "", onClick = { viewModel.shelfFilter.value = "" }, label = { Text("Unsorted") })
@@ -182,6 +183,13 @@ private fun ShelfRows(items: List<ShelfItem>, onOpen: (ShelfItem) -> Unit) {
                         row.forEach { item ->
                             Column(Modifier.weight(1f).clickable { onOpen(item) }, horizontalAlignment = Alignment.CenterHorizontally) {
                                 BookCover(localPath = item.coverLocalPath, modifier = Modifier.fillMaxWidth().aspectRatio(2f / 3f).shadow(6.dp, RoundedCornerShape(4.dp)))
+                                Text(
+                                    item.title,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.padding(top = 4.dp, bottom = 6.dp)
+                                )
                             }
                         }
                         repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }

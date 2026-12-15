@@ -81,8 +81,7 @@ fun HomeScreen(
     Column(modifier = modifier.fillMaxSize()) {
         ScreenHeader(
             title = "ShelfScout",
-            subtitle = "Find the books you're hunting for",
-            illustration = { ShelfIllustration(size = 60.dp) }
+            subtitle = "Find the books you're hunting for"
         )
         LazyColumn(contentPadding = PaddingValues(bottom = 24.dp)) {
             item {
@@ -123,64 +122,15 @@ fun HomeScreen(
                     }
                 }
             }
-            item {
-                Surface(
-                    onClick = onMusic,
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-                    shape = RoundedCornerShape(20.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant
-                ) {
-                    Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Filled.MusicNote, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                        Spacer(Modifier.width(12.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text("Study music", style = MaterialTheme.typography.titleSmall)
-                            Text(
-                                "Free lofi and focus tracks for reading. Opens the Music tab.",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                    }
-                }
-            }
-            item {
-                Surface(
-                    onClick = onFreeBooks,
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-                    shape = RoundedCornerShape(20.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant
-                ) {
-                    Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Filled.Book, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                        Spacer(Modifier.width(12.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text("Free books to read", style = MaterialTheme.typography.titleSmall)
-                            Text(
-                                "Public domain classics and more, read in the app.",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                    }
-                }
-            }
+            item { HomeLinkCard(Icons.Filled.MusicNote, "Study music", "Free lofi and focus tracks for reading.", onMusic) }
+            item { HomeLinkCard(Icons.Filled.Book, "Free books to read", "Public domain classics and more, read in the app.", onFreeBooks) }
             reading?.let { progress ->
                 item {
-                    Surface(
-                        onClick = { onContinueReading(progress.bookKey) },
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-                        shape = RoundedCornerShape(20.dp),
-                        color = MaterialTheme.colorScheme.secondaryContainer
-                    ) {
-                        Column(Modifier.padding(16.dp)) {
-                            Text("Continue reading", style = MaterialTheme.typography.labelLarge)
-                            Text(progress.title, style = MaterialTheme.typography.titleSmall, maxLines = 1)
-                            progress.author?.let {
-                                Text(it, style = MaterialTheme.typography.bodySmall, maxLines = 1)
-                            }
-                        }
-                    }
+                    HomeLinkCard(
+                        Icons.Filled.Book, "Continue reading",
+                        listOfNotNull(progress.title, progress.author).joinToString(" · "),
+                        { onContinueReading(progress.bookKey) }
+                    )
                 }
             }
             item {
@@ -200,8 +150,7 @@ fun HomeScreen(
             if (items.isEmpty()) {
                 item {
                     EmptyState(
-                        Icons.Filled.Book, "Your wishlist is empty", "Search for a book in Discover and add it to start hunting.",
-                        illustration = { WishlistIllustration(size = 120.dp) }
+                        Icons.Filled.Book, "Your wishlist is empty", "Search for a book in Discover and add it to start hunting."
                     )
                 }
             } else {
@@ -233,12 +182,13 @@ fun HomeScreen(
 private fun MyShelfCard(shelf: List<com.shelfscout.domain.model.ShelfItem>, onOpen: () -> Unit) {
     Surface(
         tonalElevation = 1.dp,
+        shadowElevation = 1.dp,
         shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).clickable(onClick = onOpen)
     ) {
         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("My Shelf", style = MaterialTheme.typography.titleMedium)
+                Text("My Shelf", style = MaterialTheme.typography.titleSmall)
                 Text(
                     if (shelf.isEmpty()) "Books you own, in one place" else "${shelf.size} book${if (shelf.size == 1) "" else "s"} owned",
                     style = MaterialTheme.typography.bodySmall,
@@ -249,6 +199,27 @@ private fun MyShelfCard(shelf: List<com.shelfscout.domain.model.ShelfItem>, onOp
                 shelf.take(3).forEach { item ->
                     BookCover(localPath = item.coverLocalPath, modifier = Modifier.size(width = 36.dp, height = 52.dp))
                 }
+            }
+        }
+    }
+}
+
+
+@Composable
+private fun HomeLinkCard(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, subtitle: String, onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
+        shape = RoundedCornerShape(16.dp),
+        tonalElevation = 1.dp,
+        shadowElevation = 1.dp
+    ) {
+        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(title, style = MaterialTheme.typography.titleSmall)
+                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
             }
         }
     }
