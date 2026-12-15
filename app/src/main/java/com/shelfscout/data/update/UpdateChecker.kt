@@ -13,7 +13,9 @@ data class UpdateInfo(
     val version: String,
     val notes: String,
     /** Direct APK download, or the release page if the release has no APK attached. */
-    val downloadUrl: String
+    val downloadUrl: String,
+    /** The release APK itself (https), or null when the release has none and must be opened in a browser. */
+    val apkUrl: String? = null
 )
 
 @Serializable
@@ -59,7 +61,7 @@ object UpdateChecker {
         if (release.draft || release.prerelease || !isNewer(release.tagName, currentVersion)) return null
         val apk = release.assets.firstOrNull { it.name.endsWith(".apk", ignoreCase = true) }?.url
         val download = apk?.takeIf { it.startsWith("https://") } ?: release.htmlUrl.takeIf { it.startsWith("https://") } ?: return null
-        return UpdateInfo(release.tagName.removePrefix("v"), release.body.orEmpty().trim(), download)
+        return UpdateInfo(release.tagName.removePrefix("v"), release.body.orEmpty().trim(), download, apk?.takeIf { it.startsWith("https://") })
     }
 
     /** True when [remote] (for example "v0.5.0") is a higher version than [current] ("0.4.0"). */

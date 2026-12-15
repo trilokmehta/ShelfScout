@@ -7,6 +7,11 @@ Every PR into `dev` adds one line under **Unreleased**. At release time, **Unrel
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-16
+
+### Added
+- In-app update: Download fetches the new APK inside the app with a progress bar, then Install opens the system installer
+
 ## [0.6.1] - 2026-12-16
 
 ### Added
