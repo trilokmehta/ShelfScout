@@ -7,6 +7,8 @@ Every PR into `dev` adds one line under **Unreleased**. At release time, **Unrel
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-16
+
 ### Added
 - Free books reader has a light/dark mode switch in the top bar; its thumb icon changes between sun and moon
 
