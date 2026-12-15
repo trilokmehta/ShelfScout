@@ -54,6 +54,7 @@ fun FreeCategoryScreen(
             },
             label = { Text("Search in ${viewModel.category.label}") },
             singleLine = true,
+            shape = androidx.compose.foundation.shape.RoundedCornerShape(50),
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)
         )
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {

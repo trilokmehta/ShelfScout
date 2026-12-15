@@ -86,6 +86,7 @@ fun FreeLibraryScreen(
                     },
                     label = { Text("Search title or author") },
                     singleLine = true,
+                    shape = RoundedCornerShape(50),
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)
                 )
             }
