@@ -1,3 +1,4 @@
+@file:OptIn(UnstableApi::class) // DefaultLoadControl and setLoadControl are unstable in Media3
 package com.shelfscout.music.playback
 
 import android.app.PendingIntent
@@ -17,7 +18,6 @@ import androidx.media3.session.MediaSessionService
 class MusicPlaybackService : MediaSessionService() {
     private var session: MediaSession? = null
 
-    @OptIn(UnstableApi::class) // DefaultLoadControl is marked unstable in Media3
     override fun onCreate() {
         super.onCreate()
         val player = ExoPlayer.Builder(this)
