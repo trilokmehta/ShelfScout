@@ -75,6 +75,11 @@ object ServiceLocator {
             com.shelfscout.data.repository.BookRepositoryImpl(api, bookDao, coverCache).also { bookRepository = it }
         }
 
+    private var authorRepository: com.shelfscout.data.repository.AuthorRepository? = null
+
+    fun authorRepository(): com.shelfscout.data.repository.AuthorRepository =
+        authorRepository ?: com.shelfscout.data.repository.AuthorRepositoryImpl(api).also { authorRepository = it }
+
     fun wishlistRepository(): WishlistRepository =
         wishlistRepository ?: run {
             com.shelfscout.data.repository.WishlistRepositoryImpl(wishlistDao, bookDao).also { wishlistRepository = it }

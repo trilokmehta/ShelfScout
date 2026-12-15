@@ -1,5 +1,7 @@
 package com.shelfscout.data.remote
 
+import com.shelfscout.data.remote.model.OpenLibraryAuthorResponse
+import com.shelfscout.data.remote.model.OpenLibraryAuthorWorksResponse
 import com.shelfscout.data.remote.model.OpenLibraryEditionsResponse
 import com.shelfscout.data.remote.model.OpenLibrarySearchResponse
 import com.shelfscout.data.remote.model.OpenLibraryWorkResponse
@@ -33,4 +35,15 @@ interface OpenLibraryApi {
         @Path("workKey") workKey: String,
         @Query("limit") limit: Int = 10
     ): OpenLibraryEditionsResponse
+
+    /** Author profile (name, bio, photo ids). [key] is the bare author key, for example OL23919A. */
+    @GET("authors/{key}.json")
+    suspend fun getAuthor(@Path("key") key: String): OpenLibraryAuthorResponse
+
+    /** Works by an author, in Open Library's order. */
+    @GET("authors/{key}/works.json")
+    suspend fun getAuthorWorks(
+        @Path("key") key: String,
+        @Query("limit") limit: Int = 30
+    ): OpenLibraryAuthorWorksResponse
 }
