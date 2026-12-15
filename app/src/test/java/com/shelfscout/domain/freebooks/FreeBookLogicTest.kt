@@ -23,6 +23,15 @@ class FreeBookLogicTest {
         pageUrl = null
     )
 
+    @Test fun detectsHtmlBodiesSoMarkupIsNeverRendered() {
+        assertTrue(GutenbergText.looksLikeHtml("<!DOCTYPE html>\n<html><head>"))
+        assertTrue(GutenbergText.looksLikeHtml("  \n<!doctype HTML>"))
+        assertTrue(GutenbergText.looksLikeHtml("﻿<html lang=\"en\">"))
+        assertFalse(GutenbergText.looksLikeHtml("The Project Gutenberg eBook of Sample\n\nReal text."))
+        assertFalse(GutenbergText.looksLikeHtml(""))
+        assertFalse(GutenbergText.looksLikeHtml("Text that mentions <html> later on"))
+    }
+
     @Test fun trimsGutenbergHeaderAndFooter() {
         val raw = """
             The Project Gutenberg eBook of Sample

@@ -2,6 +2,7 @@ package com.shelfscout.data.remote
 
 import com.shelfscout.domain.freebooks.FreeSource
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -59,6 +60,46 @@ class GutendexParserTest {
     @Test fun ignoresUnknownFieldsAndKeepsCoverImage() {
         val book = GutendexMapper.toFreeBooks(GutendexMapper.parsePage(sample)).single()
         assertEquals("https://www.gutenberg.org/cache/epub/1342/pg1342.cover.medium.jpg", book.coverUrl)
+    }
+
+    @Test fun archiveItemsUsePlainTextDownloadUrl() {
+        assertEquals(
+            "https://archive.org/download/meditations00aure/meditations00aure_djvu.txt",
+            GutendexMapper.archiveTextUrl("meditations00aure")
+        )
+        val book = GutendexMapper.fromOpenLibrary(
+            title = "Meditations", authors = listOf("Marcus Aurelius"), languages = listOf("eng"),
+            ebookAccess = "public", archiveIds = listOf("meditations00aure")
+        )!!
+        assertEquals("https://archive.org/download/meditations00aure/meditations00aure_djvu.txt", book.textUrl)
+        assertEquals("https://archive.org/details/meditations00aure", book.pageUrl)
+        assertEquals(FreeSource.ArchiveOrg, book.source)
+    }
+
+    @Test fun openLibraryQueryIncludesSelectedLanguage() {
+        assertEquals(
+            "ebook_access:public AND language:eng",
+            GutendexMapper.openLibraryPublicQuery(null, "en")
+        )
+        assertEquals(
+            "ebook_access:public AND (marcus aurelius) AND language:ger",
+            GutendexMapper.openLibraryPublicQuery("marcus aurelius", "de")
+        )
+    }
+
+    @Test fun openLibraryQueryHasNoLanguageFilterForAnyLanguage() {
+        assertEquals("ebook_access:public", GutendexMapper.openLibraryPublicQuery(null, ""))
+        assertEquals("ebook_access:public AND (plato)", GutendexMapper.openLibraryPublicQuery("plato", " "))
+        assertEquals("ebook_access:public AND (plato)", GutendexMapper.openLibraryPublicQuery("plato", "xx"))
+    }
+
+    @Test fun openLibraryResultsAreFilteredToSelectedLanguage() {
+        assertTrue(GutendexMapper.matchesOpenLibraryLanguage(listOf("eng"), "en"))
+        assertTrue(GutendexMapper.matchesOpenLibraryLanguage(listOf("ENG", "lat"), "en"))
+        assertFalse(GutendexMapper.matchesOpenLibraryLanguage(listOf("gre"), "en"))
+        assertFalse(GutendexMapper.matchesOpenLibraryLanguage(listOf("rus"), "en"))
+        assertTrue(GutendexMapper.matchesOpenLibraryLanguage(emptyList(), "en"))
+        assertTrue(GutendexMapper.matchesOpenLibraryLanguage(listOf("gre"), ""))
     }
 
     @Test fun upgradesPlainHttpAndRejectsOtherSchemes() {

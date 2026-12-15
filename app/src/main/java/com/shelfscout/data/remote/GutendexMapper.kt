@@ -56,7 +56,7 @@ object GutendexMapper {
         archiveIds: List<String>
     ): FreeBook? {
         if (title.isNullOrBlank() || ebookAccess != "public") return null
-        val id = archiveIds.firstOrNull { it.isNotBlank() } ?: return null
+        val id = archiveIds.firstOrNull { it.isNotBlank() }?.trim() ?: return null
         return FreeBook(
             key = FreeKeys.archive(id),
             title = title.trim(),
@@ -64,7 +64,7 @@ object GutendexMapper {
             languages = languages,
             subjects = emptyList(),
             downloads = 0,
-            textUrl = "https://archive.org/stream/$id/${id}_djvu.txt",
+            textUrl = archiveTextUrl(id),
             epubUrl = null,
             pdfUrl = null,
             coverUrl = null,
@@ -72,6 +72,41 @@ object GutendexMapper {
             pageUrl = "https://archive.org/details/$id"
         )
     }
+
+    /**
+     * Plain-text OCR file of an Internet Archive item. The /download/ path serves the file itself; the
+     * /stream/ and /details/ pages are HTML and must never be used as reader text.
+     */
+    fun archiveTextUrl(identifier: String): String =
+        "https://archive.org/download/$identifier/${identifier}_djvu.txt"
+
+    /**
+     * Open Library search string: books with public ebook access, optionally matching [text], and
+     * restricted to the Open Library code for [language] (for example "en" becomes language:eng).
+     * A blank or unmapped language adds no language restriction.
+     */
+    fun openLibraryPublicQuery(text: String?, language: String): String = buildString {
+        append("ebook_access:public")
+        text?.takeIf { it.isNotBlank() }?.let { append(" AND (").append(it).append(")") }
+        openLibraryLanguageCode(language)?.let { append(" AND language:").append(it) }
+    }
+
+    /** Open Library uses three-letter language codes in its search syntax. */
+    fun openLibraryLanguageCode(language: String): String? = openLibraryLanguages[language.trim().lowercase()]
+
+    /**
+     * True when [language] (an Open Library three-letter code list) matches the selected [language]. Records
+     * without any language data are kept, since the server query already restricted them.
+     */
+    fun matchesOpenLibraryLanguage(languages: List<String>, language: String): Boolean {
+        val code = openLibraryLanguageCode(language) ?: return true
+        return languages.isEmpty() || languages.any { it.equals(code, ignoreCase = true) }
+    }
+
+    private val openLibraryLanguages = mapOf(
+        "en" to "eng", "fr" to "fre", "de" to "ger", "es" to "spa", "it" to "ita",
+        "nl" to "dut", "pt" to "por", "la" to "lat"
+    )
 
     /** Forces https. Returns null for anything else, so the app never fetches over plain http. */
     fun httpsOnly(url: String): String? = when {

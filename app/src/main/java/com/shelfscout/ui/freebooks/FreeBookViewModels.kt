@@ -183,6 +183,11 @@ class ReaderViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
             }
             try {
                 val raw = repo.loadText(found)
+                if (GutenbergText.looksLikeHtml(raw)) {
+                    // Never render markup: the source returned a web page instead of plain text.
+                    _state.value = ReaderState.Failed("This copy could not be read as text. Try again later.")
+                    return@launch
+                }
                 val body = GutenbergText.trimBoilerplate(raw)
                 val paragraphs = GutenbergText.splitParagraphs(body)
                 val chapters = GutenbergText.detectChapters(paragraphs)

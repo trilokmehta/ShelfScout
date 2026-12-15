@@ -26,6 +26,15 @@ object GutenbergText {
         return body.trim()
     }
 
+    /**
+     * True when a downloaded body is an HTML document rather than book text. Archive.org detail and
+     * stream pages, and error pages, all start with markup. A leading BOM and whitespace are ignored.
+     */
+    fun looksLikeHtml(raw: String): Boolean {
+        val head = raw.removePrefix("﻿").trimStart().take(64).lowercase()
+        return head.startsWith("<!doctype") || head.startsWith("<html")
+    }
+
     /** Splits text into paragraphs at blank lines. Hard-wrapped lines are joined with single spaces. */
     fun splitParagraphs(body: String): List<String> =
         body.replace("\r\n", "\n").split(blankLines)

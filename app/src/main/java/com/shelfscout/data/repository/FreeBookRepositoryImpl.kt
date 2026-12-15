@@ -135,16 +135,11 @@ class FreeBookRepositoryImpl(
     /** Open Library search restricted to books with public ebook access. Used when Gutendex fails. */
     private suspend fun fallback(cacheKey: String, category: FreeCategory?, language: String, query: String?): Result<List<FreeBook>> =
         try {
-            val languageCode = openLibraryLanguage[language]
-            val q = buildString {
-                append("ebook_access:public")
-                query?.let { append(" AND (").append(it).append(")") }
-                languageCode?.let { append(" AND language:").append(it) }
-            }
+            val q = GutendexMapper.openLibraryPublicQuery(query, language)
             val response = attempt { openLibrary.searchPublicEbooks(query = q, subject = category?.topic) }
             val books = response.docs.mapNotNull {
                 GutendexMapper.fromOpenLibrary(it.title, it.authorName, it.language, it.ebookAccess, it.ia)
-            }
+            }.filter { GutendexMapper.matchesOpenLibraryLanguage(it.languages, language) }
             publish(cacheKey, books)
         } catch (e: CancellationException) {
             throw e
@@ -179,11 +174,5 @@ class FreeBookRepositoryImpl(
     private companion object {
         const val RequestTimeoutMs = 10_000L
         const val RetryDelayMs = 800L
-
-        /** Open Library uses three-letter language codes in its search syntax. */
-        val openLibraryLanguage = mapOf(
-            "en" to "eng", "fr" to "fre", "de" to "ger", "es" to "spa", "it" to "ita",
-            "nl" to "dut", "pt" to "por", "la" to "lat"
-        )
     }
 }

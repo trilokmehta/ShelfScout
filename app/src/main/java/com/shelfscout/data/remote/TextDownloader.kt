@@ -20,6 +20,10 @@ class TextDownloader(private val client: OkHttpClient) {
         client.newCall(request).execute().use { response ->
             if (!response.isSuccessful) throw IOException("Server returned ${response.code}")
             if (!response.request.url.isHttps) throw IOException("Redirected to an unencrypted address")
+            val contentType = response.header("Content-Type").orEmpty()
+            if (contentType.startsWith("text/html", ignoreCase = true)) {
+                throw IOException("The server returned a web page instead of book text")
+            }
             val body = response.body ?: throw IOException("Empty response")
             if (body.contentLength() > maxBytes) throw TextTooLargeException()
             body.source().use { source ->
