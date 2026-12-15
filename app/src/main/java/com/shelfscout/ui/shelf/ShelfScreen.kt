@@ -61,6 +61,15 @@ import com.shelfscout.ui.common.BookCover
 import com.shelfscout.ui.common.EmptyState
 import kotlinx.coroutines.launch
 
+/**
+ * Open Library cover for a shelf book, used when its saved cover file is missing (for example the
+ * download failed when the book was added, or the covers cache was cleared). Uses the first ISBN-13.
+ */
+private fun shelfCoverUrl(isbn13: String?): String? {
+    val isbn = isbn13?.split(',')?.map { it.trim() }?.firstOrNull { it.length == 13 } ?: return null
+    return "https://covers.openlibrary.org/b/isbn/$isbn-M.jpg"
+}
+
 @Composable
 fun ShelfScreen(modifier: Modifier = Modifier, viewModel: ShelfViewModel = viewModel()) {
     val visible by viewModel.visible.collectAsState()
@@ -182,7 +191,7 @@ private fun ShelfRows(items: List<ShelfItem>, onOpen: (ShelfItem) -> Unit) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Bottom) {
                         row.forEach { item ->
                             Column(Modifier.weight(1f).clickable { onOpen(item) }, horizontalAlignment = Alignment.CenterHorizontally) {
-                                BookCover(localPath = item.coverLocalPath, modifier = Modifier.fillMaxWidth().aspectRatio(2f / 3f).shadow(6.dp, RoundedCornerShape(4.dp)))
+                                BookCover(localPath = item.coverLocalPath, url = shelfCoverUrl(item.isbn13), modifier = Modifier.fillMaxWidth().aspectRatio(2f / 3f).shadow(6.dp, RoundedCornerShape(4.dp)))
                                 Text(
                                     item.title,
                                     style = MaterialTheme.typography.labelSmall,
@@ -213,7 +222,7 @@ private fun ShelfListRow(item: ShelfItem, onOpen: () -> Unit) {
         modifier = Modifier.fillMaxWidth().clickable(onClick = onOpen)
     ) {
         Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            BookCover(localPath = item.coverLocalPath, modifier = Modifier.size(width = 44.dp, height = 64.dp))
+            BookCover(localPath = item.coverLocalPath, url = shelfCoverUrl(item.isbn13), modifier = Modifier.size(width = 44.dp, height = 64.dp))
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(item.title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)

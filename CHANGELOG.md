@@ -7,6 +7,9 @@ Every PR into `dev` adds one line under **Unreleased**. At release time, **Unrel
 
 ## [Unreleased]
 
+### Fixed
+- Shelf books show their cover again when the saved cover file is missing (falls back to the Open Library cover by ISBN)
+
 ## [0.7.0] - 2026-12-16
 
 ### Added
