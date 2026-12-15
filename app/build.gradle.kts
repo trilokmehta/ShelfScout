@@ -15,8 +15,8 @@ android {
         minSdk = 24
         targetSdk = 36
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
-        versionCode = 5
-        versionName = "0.5.0"
+        versionCode = 6
+        versionName = "0.6.0"
     }
 
     // Release signing: CI supplies these env vars from GitHub secrets. Without them (local builds) we fall back to the debug key.
@@ -63,6 +63,7 @@ android {
 }
 
 dependencies {
+    testImplementation(libs.junit)
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.foundation)
@@ -94,6 +95,9 @@ dependencies {
     implementation(libs.camerax.view)
 
     implementation(libs.coil.compose)
+
+    implementation(libs.androidx.media3.exoplayer)
+    implementation(libs.androidx.media3.session)
 
     implementation(libs.retrofit)
     implementation(libs.retrofit.kotlin.serialization)

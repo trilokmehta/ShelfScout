@@ -3,10 +3,14 @@ package com.shelfscout.ui.trending
 import kotlinx.coroutines.flow.stateIn
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.shelfscout.data.repository.AuthorProfile
+import com.shelfscout.data.repository.AuthorRepository
 import com.shelfscout.data.repository.BookRepository
 import com.shelfscout.data.repository.WishlistRepository
 import com.shelfscout.di.ServiceLocator
 import com.shelfscout.domain.model.BookDomain
+import com.shelfscout.domain.trending.AuthorRank
+import com.shelfscout.domain.trending.AuthorRanker
 import com.shelfscout.ui.discover.DiscoverViewModel.DetailsState
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -40,6 +44,12 @@ enum class Taste(val label: String, val group: String, val subjects: List<String
     Epic("Epic journeys", "Mood", listOf("epic", "war", "dystopia"))
 }
 
+/** The two views of the Trending tab. */
+enum class TrendingTab { Books, Authors }
+
+/** Authors view: [Trending] ranks the period's trending books by author, [Best] ranks rated books by author score. */
+enum class AuthorView(val label: String) { Trending("Trending now"), Best("Best rated") }
+
 data class TrendingState(
     val taste: Taste? = null,
     val period: TrendingPeriod = TrendingPeriod.Today,
@@ -51,6 +61,7 @@ data class TrendingState(
 class TrendingViewModel : ViewModel() {
     private val bookRepository: BookRepository = ServiceLocator.bookRepository()
     private val wishlistRepository: WishlistRepository = ServiceLocator.wishlistRepository()
+    private val authorRepository: AuthorRepository = ServiceLocator.authorRepository()
 
     private val _state = MutableStateFlow(TrendingState())
     val state: StateFlow<TrendingState> = _state.asStateFlow()
@@ -130,6 +141,23 @@ class TrendingViewModel : ViewModel() {
         }
     }
 
+    private val shelfRepository = ServiceLocator.shelfRepository()
+
+    /** Books the user owns, live. Used to show "On your shelf" in the details sheet. */
+    val shelf: StateFlow<List<com.shelfscout.domain.model.ShelfItem>> =
+        shelfRepository.observeShelf().stateIn(viewModelScope, kotlinx.coroutines.flow.SharingStarted.Eagerly, emptyList())
+
+    /** Saves the book, adds it to the shelf, and caches its cover in the background. */
+    suspend fun addToShelf(book: BookDomain): Long = kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
+        val bookId = bookRepository.saveBook(book)
+        val entryId = shelfRepository.addToShelf(bookId)
+        ServiceLocator.appScope.launch {
+            bookRepository.cacheCover(book)?.let { bookRepository.updateCoverPath(bookId, it) }
+            bookRepository.enrichBook(bookId)
+        }
+        entryId
+    }
+
     /** Saves immediately and can't be cancelled by leaving the screen; the cover downloads afterwards in the background. */
     suspend fun addToWishlist(book: BookDomain): Long = kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
         val bookId = bookRepository.saveBook(book)
@@ -139,5 +167,135 @@ class TrendingViewModel : ViewModel() {
             bookRepository.enrichBook(bookId)
         }
         entryId
+    }
+
+    // ---- Authors view (Books | Authors toggle). Books state above is unchanged by these. ----
+
+    /** Which tab of the Trending screen is showing. */
+    private val _tab = MutableStateFlow(TrendingTab.Books)
+    val tab: StateFlow<TrendingTab> = _tab.asStateFlow()
+
+    data class AuthorsState(
+        val view: AuthorView = AuthorView.Trending,
+        val period: TrendingPeriod = TrendingPeriod.Today,
+        val taste: Taste? = null,
+        val authors: List<AuthorRank> = emptyList(),
+        val loading: Boolean = true,
+        val error: Boolean = false
+    )
+
+    private val _authors = MutableStateFlow(AuthorsState())
+    val authors: StateFlow<AuthorsState> = _authors.asStateFlow()
+    private var authorsJob: Job? = null
+    /** Ranked lists per view, period and taste, kept for the life of this ViewModel (the app session). */
+    private val authorCache = HashMap<String, List<AuthorRank>>()
+
+    /** Author page shown over the Authors view; null when no author is open. */
+    data class AuthorPageState(
+        val key: String,
+        val name: String,
+        val bio: String? = null,
+        val books: List<BookDomain> = emptyList(),
+        val loading: Boolean = true,
+        val error: Boolean = false
+    )
+
+    private val _authorPage = MutableStateFlow<AuthorPageState?>(null)
+    val authorPage: StateFlow<AuthorPageState?> = _authorPage.asStateFlow()
+    private var authorPageJob: Job? = null
+
+    fun selectTab(tab: TrendingTab) {
+        _tab.value = tab
+        if (tab == TrendingTab.Authors) loadAuthors()
+    }
+
+    fun setAuthorView(view: AuthorView) {
+        if (view == _authors.value.view) return
+        _authors.value = _authors.value.copy(view = view)
+        loadAuthors()
+    }
+
+    fun setAuthorPeriod(period: TrendingPeriod) {
+        if (period == _authors.value.period) return
+        _authors.value = _authors.value.copy(period = period)
+        loadAuthors()
+    }
+
+    /** Genre or mood filter for the author lists; tapping the selected chip clears it. */
+    fun selectAuthorTaste(taste: Taste?) {
+        val next = if (taste == _authors.value.taste) null else taste
+        _authors.value = _authors.value.copy(taste = next)
+        loadAuthors()
+    }
+
+    fun retryAuthors() {
+        authorCache.remove(authorsCacheKey(_authors.value))
+        loadAuthors()
+    }
+
+    private fun authorsCacheKey(s: AuthorsState) = "${s.view}:${s.period}:${s.taste?.name}"
+
+    private fun loadAuthors() {
+        val current = _authors.value
+        val key = authorsCacheKey(current)
+        authorsJob?.cancel()
+        authorCache[key]?.let { cached ->
+            _authors.value = current.copy(authors = cached, loading = false, error = false)
+            return
+        }
+        _authors.value = current.copy(authors = emptyList(), loading = true, error = false)
+        authorsJob = viewModelScope.launch {
+            val result: Result<List<AuthorRank>> = when (current.view) {
+                // Without a genre this is the same trending list the Books view shows.
+                // With a genre it is the genre's rated pool, like the Books view's genre results.
+                AuthorView.Trending -> if (current.taste == null) {
+                    authorRepository.trendingWorks(current.period.api, 30).map { AuthorRanker.trending(it) }
+                } else {
+                    authorRepository.ratedWorks(current.taste.subjects, minRatingCount = 10).map { AuthorRanker.trending(it) }
+                }
+                AuthorView.Best -> authorRepository.ratedWorks(
+                    subjects = current.taste?.subjects.orEmpty(),
+                    minRatingCount = AuthorRanker.MIN_RATING_COUNT
+                ).map { AuthorRanker.bestRated(it) }
+            }
+            result.fold(
+                onSuccess = { list ->
+                    authorCache[key] = list
+                    _authors.value = _authors.value.copy(authors = list, loading = false, error = false)
+                },
+                onFailure = { _authors.value = _authors.value.copy(authors = emptyList(), loading = false, error = true) }
+            )
+        }
+    }
+
+    /** Opens an author's page: bio and popular books, loaded from Open Library. */
+    fun openAuthor(author: AuthorRank) = openAuthorPage(author.key, author.name)
+
+    private fun openAuthorPage(key: String, name: String) {
+        authorPageJob?.cancel()
+        _authorPage.value = AuthorPageState(key = key, name = name)
+        authorPageJob = viewModelScope.launch {
+            authorRepository.authorProfile(key).fold(
+                onSuccess = { profile: AuthorProfile ->
+                    _authorPage.value = _authorPage.value?.copy(
+                        bio = profile.bio,
+                        books = profile.books.map { it.copy(authors = listOf(name)) },
+                        loading = false,
+                        error = false
+                    )
+                },
+                onFailure = { _authorPage.value = _authorPage.value?.copy(books = emptyList(), loading = false, error = true) }
+            )
+        }
+    }
+
+    fun retryAuthorPage() {
+        val page = _authorPage.value ?: return
+        openAuthorPage(page.key, page.name)
+    }
+
+    fun closeAuthor() {
+        authorPageJob?.cancel()
+        _authorPage.value = null
     }
 }

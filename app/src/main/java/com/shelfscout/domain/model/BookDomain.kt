@@ -15,7 +15,9 @@ data class BookDomain(
     val edition: String?,
     val coverUrl: String?,
     val coverLocalPath: String?,
-    val createdAt: Long = Date().time
+    val createdAt: Long = Date().time,
+    /** Open Library reports a public-domain full text (ebook_access "public"). Only set on search and trending results. */
+    val freeToRead: Boolean = false
 )
 
 data class WishlistItem(
@@ -62,4 +64,18 @@ data class BookDetails(
     val firstSentence: String?,
     val coverUrl: String?,
     val openLibraryUrl: String?
+)
+
+/** A book the user owns, shown on My Shelf. [status] is unread, reading or read; [shelfName] null means unsorted. */
+data class ShelfItem(
+    val entryId: Long,
+    val bookId: Long,
+    val title: String,
+    val authors: List<String>,
+    val isbn13: String?,
+    val publicationYear: Int?,
+    val coverLocalPath: String?,
+    val status: String,
+    val addedAt: Long,
+    val shelfName: String?
 )

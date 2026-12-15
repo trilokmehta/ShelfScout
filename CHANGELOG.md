@@ -1,0 +1,27 @@
+# Changelog
+
+All notable changes to this project are listed here.
+Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow [Semantic Versioning](https://semver.org/).
+
+Every PR into `dev` adds one line under **Unreleased**. At release time, **Unreleased** is renamed to the new version and date.
+
+## [Unreleased]
+
+## [0.6.0] - 2026-12-15
+
+### Added
+- Free books library: public domain books from Project Gutenberg (Open Library fallback) with categories, search, sort, language filter, Surprise me, an in-app reader with keep-offline and reading progress, "Continue reading" on Home, and a "Free" badge in book details (#11)
+- My Shelf for books you own: a Shelf segment in Wishlist with cover shelves, list view, search, sort, status and shelf filters, "I bought it" on wishlist and found books, "Add to shelf" from book details, a Home card, and "On your shelf" badges when scanning (#7)
+- Marking a book Purchased from the status menu now puts it on My Shelf, and books already marked Purchased are added on open (#7)
+- My Shelf covers show whole book covers on wooden shelf planks, with a count per shelf (#7)
+- Free books mood chips (Cozy, Adventurous, Thoughtful, Spooky, Romantic, Funny), a "Free" badge on Discover and Trending results with a "Free only" filter, Trending "Add to shelf" in book details, and ISBN lookup in the My Shelf "Add a book" search (#7, #11)
+- Trending tab Books | Authors toggle: trending and best-rated authors (genre and mood filters), author pages with bio and popular books (#10)
+- Search suggestions while typing in Discover: past searches, wishlist and found books, then Open Library, plus a "Did you mean" hint when nothing matches (#9)
+- Music tab in the bottom bar (placeholder screen) and a Wishlist bookmark icon in the header beside Settings (#12)
+- Study music: streamed lofi, rain, piano and ambient tracks from a public playlist manifest (licence and source shown per track), background playback with lock-screen controls, a mini-player, sleep timer (15/30/60 min), a black and white Music theme, a Home card, and a Wi-Fi-only streaming option in Settings (#8)
+- In-app update prompt: checks the latest GitHub release on launch and offers the APK download
+- Main guard: PRs into main must come from dev or hotfix/*
+- CI (build, tests, lint, secret scan), signed APK releases on tags, recognition unit tests, dev/main branch workflow with auto-merge
+
+### Removed
+- Auto-merge workflow: PRs into dev are merged by hand

@@ -17,8 +17,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.LocalFireDepartment
-import androidx.compose.material.icons.outlined.BookmarkBorder
-import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.outlined.MusicNote
+import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Surface
 import androidx.compose.material3.NavigationBarItemDefaults
@@ -38,13 +38,21 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
-import androidx.navigation.compose.rememberNavController
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.ui.platform.LocalContext
+import com.shelfscout.di.ServiceLocator
+import com.shelfscout.music.MusicActions
+import com.shelfscout.music.playback.MusicPlayer
 import com.shelfscout.ui.discover.DiscoverScreen
 import com.shelfscout.ui.found.FoundScreen
 import com.shelfscout.ui.home.HomeScreen
+import com.shelfscout.ui.music.MiniPlayer
+import com.shelfscout.ui.music.MusicScreen
+import com.shelfscout.ui.music.NowPlayingScreen
 import com.shelfscout.ui.scan.ScanScreen
 import com.shelfscout.ui.settings.SettingsScreen
 import com.shelfscout.ui.trending.TrendingScreen
@@ -55,10 +63,25 @@ object Screen {
     const val Discover = "discover"
     const val Trending = "trending"
     const val Wishlist = "wishlist"
+    const val Music = "music"
+    const val NowPlaying = "now_playing"
     const val Scan = "scan"
     const val Found = "found"
+    const val Shelf = "shelf"
     const val Settings = "settings"
+    const val FreeLibrary = "free_library"
+    const val FreeCategory = "free_category/{category}"
+    const val Reader = "reader/{key}"
 }
+
+/** Route for one free category, by enum name. */
+fun freeCategoryRoute(name: String): String = "free_category/$name"
+
+/** Route for the reader; the key is URL-encoded so it can never break the path. */
+fun readerRoute(key: String): String = "reader/" + android.net.Uri.encode(key)
+
+/** True on the screens that use the black and white Music theme. */
+fun isMusicRoute(route: String?): Boolean = route == Screen.Music || route == Screen.NowPlaying
 
 /** Barcode scanner icon: scan brackets around vertical bars. [bold] draws thicker bars for the selected state. */
 private fun barcodeScanner(bold: Boolean): ImageVector = ImageVector.Builder(
@@ -98,25 +121,38 @@ private val navItems = listOf(
     NavItem(Screen.Discover, "Discover", Icons.Outlined.Search, Icons.Filled.Search),
     NavItem(Screen.Scan, "Scan", BarcodeScannerIcon, BarcodeScannerIconFilled),
     NavItem(Screen.Trending, "Trending", Icons.Outlined.LocalFireDepartment, Icons.Filled.LocalFireDepartment),
-    NavItem(Screen.Wishlist, "Wishlist", Icons.Outlined.BookmarkBorder, Icons.Filled.Bookmark)
+    NavItem(Screen.Music, "Music", Icons.Outlined.MusicNote, Icons.Filled.MusicNote)
 )
 
 @Composable
-fun AppNavigator() {
-    val navController = rememberNavController()
+fun AppNavigator(navController: NavHostController) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route ?: Screen.Home
+    // Now Playing belongs to the Music tab, so that tab stays highlighted there.
+    val tabRoute = if (currentRoute == Screen.NowPlaying) Screen.Music else currentRoute
+    val context = LocalContext.current
+    val playerState by MusicPlayer.state.collectAsStateWithLifecycle()
+    val showMiniPlayer = playerState.hasTrack && currentRoute != Screen.NowPlaying
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
-        bottomBar = {
+        bottomBar = { if (!currentRoute.startsWith("reader/")) {
             // standard full-width bar: content ends exactly where it begins, nothing overlaps
             Surface(color = MaterialTheme.colorScheme.surface, tonalElevation = 3.dp, shadowElevation = 8.dp) {
                 Column {
+                    if (showMiniPlayer) {
+                        MiniPlayer(
+                            state = playerState,
+                            onOpen = { navController.navigate(Screen.NowPlaying) { launchSingleTop = true } },
+                            onToggle = {
+                                MusicActions.togglePlayback(context, playerState.isPlaying, ServiceLocator.settings.value.musicWifiOnly)
+                            }
+                        )
+                    }
                     androidx.compose.material3.HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                     NavigationBar(containerColor = Color.Transparent, tonalElevation = 0.dp, modifier = Modifier.padding(horizontal = 12.dp).height(86.dp)) {
                         navItems.forEach { item ->
-                            val selected = currentRoute == item.route || (item.route == Screen.Wishlist && currentRoute == Screen.Found)
+                            val selected = tabRoute == item.route
                             NavigationBarItem(
                                 selected = selected,
                                 onClick = {
@@ -147,11 +183,13 @@ fun AppNavigator() {
                     }
                 }
             }
-        }
+        } }
     ) { innerPadding ->
         val pad = Modifier.padding(bottom = innerPadding.calculateBottomPadding())
         androidx.compose.runtime.CompositionLocalProvider(
-            com.shelfscout.ui.common.LocalOpenSettings provides (if (currentRoute == Screen.Settings) null else ({ navController.navigate(Screen.Settings) { launchSingleTop = true } }))
+            com.shelfscout.ui.common.LocalOpenSettings provides (if (currentRoute == Screen.Settings) null else ({ navController.navigate(Screen.Settings) { launchSingleTop = true } })),
+            com.shelfscout.ui.common.LocalOpenWishlist provides (if (currentRoute == Screen.Wishlist || currentRoute == Screen.Found || currentRoute == Screen.Shelf) null else ({ navController.navigate(Screen.Wishlist) { launchSingleTop = true } })),
+            com.shelfscout.ui.freebooks.LocalOpenReader provides { key -> navController.navigate(readerRoute(key)) { launchSingleTop = true } }
         ) {
         com.shelfscout.ui.common.BookDetailsHost {
         NavHost(
@@ -163,19 +201,48 @@ fun AppNavigator() {
         ) {
             composable(Screen.Home) {
                 HomeScreen(
-                    onFoundSelected = { navController.navigate(Screen.Wishlist) { launchSingleTop = true } },
-                    onSettingsSelected = { navController.navigate(Screen.Settings) },
                     onScan = { navController.navigate(Screen.Scan) { launchSingleTop = true } },
                     onDiscover = { navController.navigate(Screen.Discover) { launchSingleTop = true } },
+                    onShelf = { navController.navigate(Screen.Shelf) { launchSingleTop = true } },
+                    onMusic = { navController.navigate(Screen.Music) { launchSingleTop = true } },
+                    onFreeBooks = { navController.navigate(Screen.FreeLibrary) { launchSingleTop = true } },
+                    onContinueReading = { key -> navController.navigate(readerRoute(key)) { launchSingleTop = true } },
                     modifier = pad
                 )
             }
             composable(Screen.Discover) { DiscoverScreen(modifier = pad) }
             composable(Screen.Trending) { TrendingScreen(modifier = pad) }
             composable(Screen.Wishlist) { WishlistScreen(modifier = pad) }
+            composable(Screen.Music) { MusicScreen(modifier = pad) }
+            composable(Screen.NowPlaying) { NowPlayingScreen(onBack = { navController.popBackStack() }, modifier = pad) }
             composable(Screen.Scan) { ScanScreen(modifier = pad) }
             composable(Screen.Found) { FoundScreen(modifier = pad) }
+            composable(Screen.Shelf) { WishlistScreen(modifier = pad, initialSegment = 2) }
             composable(Screen.Settings) { SettingsScreen(modifier = pad) }
+            composable(Screen.FreeLibrary) {
+                com.shelfscout.ui.freebooks.FreeLibraryScreen(
+                    onBack = { navController.popBackStack() },
+                    onCategory = { navController.navigate(freeCategoryRoute(it.name)) },
+                    onOpenBook = { key -> navController.navigate(readerRoute(key)) },
+                    modifier = pad
+                )
+            }
+            composable(
+                Screen.FreeCategory,
+                arguments = listOf(androidx.navigation.navArgument("category") { type = androidx.navigation.NavType.StringType })
+            ) {
+                com.shelfscout.ui.freebooks.FreeCategoryScreen(
+                    onBack = { navController.popBackStack() },
+                    onOpenBook = { key -> navController.navigate(readerRoute(key)) },
+                    modifier = pad
+                )
+            }
+            composable(
+                Screen.Reader,
+                arguments = listOf(androidx.navigation.navArgument("key") { type = androidx.navigation.NavType.StringType })
+            ) {
+                com.shelfscout.ui.freebooks.ReaderScreen(onBack = { navController.popBackStack() })
+            }
         }
         }
         }

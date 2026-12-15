@@ -59,7 +59,7 @@ import com.shelfscout.ui.common.StatusPill
 import com.shelfscout.ui.common.WishlistIllustration
 
 @Composable
-fun WishlistScreen(modifier: Modifier = Modifier) {
+fun WishlistScreen(modifier: Modifier = Modifier, initialSegment: Int = 0) {
     val viewModel = viewModel<WishlistViewModel>()
     val items by viewModel.items.collectAsStateWithLifecycle()
     var query by remember { mutableStateOf("") }
@@ -80,18 +80,26 @@ fun WishlistScreen(modifier: Modifier = Modifier) {
         }
     }
 
-    var showFound by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    // 0 = Wishlist, 1 = Found, 2 = Shelf
+    var segment by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(initialSegment) }
     Column(modifier = modifier.fillMaxSize()) {
-        ScreenHeader("Wishlist", "${items.size} book${if (items.size == 1) "" else "s"}", illustration = { WishlistIllustration(size = 60.dp) })
+        ScreenHeader(
+            "Wishlist",
+            when (segment) {
+                1 -> "Books you found in shops"
+                2 -> "Books you own"
+                else -> "${items.size} book${if (items.size == 1) "" else "s"}"
+            }
+        )
         Row(
             Modifier.padding(horizontal = 16.dp, vertical = 4.dp).fillMaxWidth().clip(RoundedCornerShape(50)).background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)).padding(4.dp)
         ) {
-            listOf("My wishlist" to false, "Found books" to true).forEach { (label, found) ->
-                val on = showFound == found
+            listOf("Wishlist" to 0, "Found" to 1, "Shelf" to 2).forEach { (label, index) ->
+                val on = segment == index
                 Box(
                     Modifier.weight(1f).clip(RoundedCornerShape(50))
                         .background(if (on) MaterialTheme.colorScheme.primary else androidx.compose.ui.graphics.Color.Transparent)
-                        .clickable { showFound = found }.padding(vertical = 10.dp),
+                        .clickable { segment = index }.padding(vertical = 10.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(label, style = MaterialTheme.typography.labelLarge, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
@@ -99,8 +107,10 @@ fun WishlistScreen(modifier: Modifier = Modifier) {
                 }
             }
         }
-        if (showFound) {
+        if (segment == 1) {
             com.shelfscout.ui.found.FoundScreen(Modifier.weight(1f), showHeader = false)
+        } else if (segment == 2) {
+            com.shelfscout.ui.shelf.ShelfScreen(Modifier.weight(1f))
         } else {
         OutlinedTextField(
             value = query,
@@ -128,8 +138,7 @@ fun WishlistScreen(modifier: Modifier = Modifier) {
             EmptyState(
                 Icons.Filled.Book,
                 if (items.isEmpty()) "Your wishlist is empty" else "No matches",
-                if (items.isEmpty()) "Discover books and add them here." else "Try a different search or filter.",
-                illustration = { WishlistIllustration(size = 130.dp) }
+                if (items.isEmpty()) "Discover books and add them here." else "Try a different search or filter."
             )
         } else {
             LazyColumn(
@@ -192,6 +201,9 @@ fun WishlistScreen(modifier: Modifier = Modifier) {
                     }
                 }
                 androidx.compose.material3.HorizontalDivider(Modifier.padding(vertical = 14.dp), color = MaterialTheme.colorScheme.outlineVariant)
+                if (item.status != "purchased") {
+                    SheetAction(Icons.Filled.ShoppingCart, "I bought it", MaterialTheme.colorScheme.onSurface) { menuFor = null; viewModel.markBought(item) }
+                }
                 SheetAction(Icons.Filled.Edit, "Add or edit notes", MaterialTheme.colorScheme.onSurface) { menuFor = null; editing = item }
                 SheetAction(Icons.Filled.Delete, "Remove from wishlist", MaterialTheme.colorScheme.error) { menuFor = null; removing = item }
             }

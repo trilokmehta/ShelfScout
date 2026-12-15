@@ -106,7 +106,7 @@ class BookRepositoryImpl(
             if (randomPoolSize == 0) randomPoolSize = api.search(randomQuery, limit = 1, fields = "key").numFound.coerceAtLeast(1)
             repeat(3) {
                 val offset = kotlin.random.Random.nextInt(randomPoolSize)
-                val doc = api.search(randomQuery, limit = 1, fields = "key,title,author_name,first_publish_year,cover_i", offset = offset)
+                val doc = api.search(randomQuery, limit = 1, fields = "key,title,author_name,first_publish_year,cover_i,ebook_access", offset = offset)
                     .docs.firstOrNull()
                 val book = doc?.toDomain()
                 if (book != null && book.providerId != excludeProviderId) {
@@ -138,7 +138,8 @@ class BookRepositoryImpl(
                     publicationYear = w.firstPublishYear,
                     edition = null,
                     coverUrl = w.coverId?.let { "https://covers.openlibrary.org/b/id/$it-M.jpg" },
-                    coverLocalPath = null
+                    coverLocalPath = null,
+                    freeToRead = w.ebookAccess == "public"
                 )
             }
             trendingCache[cacheKey] = System.currentTimeMillis() to books
@@ -153,7 +154,7 @@ class BookRepositoryImpl(
         trendingCache[key]?.takeIf { System.currentTimeMillis() - it.first < 30 * 60_000L }?.let { return@withContext Result.success(it.second) }
         try {
             val q = "(" + subjects.joinToString(" OR ") { "subject:\"$it\"" } + ") AND ratings_count:[10 TO *] AND cover_i:[1 TO *] AND language:eng"
-            val books = api.search(q, limit = limit, fields = "key,title,author_name,first_publish_year,cover_i", sort = "rating").docs.mapNotNull { doc ->
+            val books = api.search(q, limit = limit, fields = "key,title,author_name,first_publish_year,cover_i,ebook_access", sort = "rating").docs.mapNotNull { doc ->
                 doc.toDomain()?.copy(coverUrl = doc.coverId?.let { "https://covers.openlibrary.org/b/id/$it-M.jpg" })
             }
             trendingCache[key] = System.currentTimeMillis() to books
@@ -281,7 +282,8 @@ class BookRepositoryImpl(
             publicationYear = firstPublishYear,
             edition = editionKey.firstOrNull()?.let { "Edition $it" },
             coverUrl = coverUrl,
-            coverLocalPath = null
+            coverLocalPath = null,
+            freeToRead = ebookAccess == "public"
         )
     }
 
