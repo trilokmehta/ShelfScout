@@ -120,7 +120,7 @@ class FreeBookRepositoryImpl(
         val cacheKey = listOf(cacheTag, language, query.orEmpty().lowercase()).joinToString("|")
         listCache[cacheKey]?.let { return Result.success(it) }
         return try {
-            val page = attempt {
+            val page = attempt(timeoutMs = GutendexTimeoutMs, retries = 0) {
                 gutendex.books(
                     search = query,
                     topic = topic,
@@ -140,10 +140,12 @@ class FreeBookRepositoryImpl(
     private suspend fun fallback(cacheKey: String, topic: String?, language: String, query: String?): Result<List<FreeBook>> =
         try {
             val q = GutendexMapper.openLibraryPublicQuery(query, language)
-            val response = attempt { openLibrary.searchPublicEbooks(query = q, subject = topic) }
+            val response = attempt(timeoutMs = FallbackTimeoutMs) { openLibrary.searchPublicEbooks(query = q, subject = topic) }
             val books = response.docs.mapNotNull {
-                GutendexMapper.fromOpenLibrary(it.title, it.authorName, it.language, it.ebookAccess, it.ia)
+                GutendexMapper.fromOpenLibrary(it.title, it.authorName, it.language, it.ebookAccess, it.ia, it.coverId)
             }.filter { GutendexMapper.matchesOpenLibraryLanguage(it.languages, language) }
+                // Open Library language data is per work, so drop titles in non-Latin scripts when English is chosen.
+                .filter { language != "en" || it.title.all { c -> !c.isLetter() || c.code <= 0x024F } }
             publish(cacheKey, books)
         } catch (e: CancellationException) {
             throw e
@@ -157,26 +159,28 @@ class FreeBookRepositoryImpl(
         return Result.success(books)
     }
 
-    /** One retry after a short pause; each attempt is capped at [RequestTimeoutMs]. */
-    private suspend fun <T> attempt(block: suspend () -> T): T =
-        try {
-            withTimeout(RequestTimeoutMs) { block() }
-        } catch (e: CancellationException) {
-            if (e !is TimeoutCancellationException) throw e
-            retryOnce(block)
-        } catch (e: IOException) {
-            retryOnce(block)
-        } catch (e: RuntimeException) {
-            retryOnce(block)
+    /** Up to [retries] retries after a short pause; each attempt is capped at [timeoutMs]. */
+    private suspend fun <T> attempt(timeoutMs: Long = RequestTimeoutMs, retries: Int = 1, block: suspend () -> T): T {
+        var left = retries
+        while (true) {
+            try {
+                return withTimeout(timeoutMs) { block() }
+            } catch (e: CancellationException) {
+                if (e !is TimeoutCancellationException) throw e
+                if (left-- <= 0) throw IOException("Request timed out", e)
+            } catch (e: IOException) {
+                if (left-- <= 0) throw e
+            } catch (e: RuntimeException) {
+                if (left-- <= 0) throw e
+            }
+            delay(RetryDelayMs)
         }
-
-    private suspend fun <T> retryOnce(block: suspend () -> T): T {
-        delay(RetryDelayMs)
-        return withTimeout(RequestTimeoutMs) { block() }
     }
 
     private companion object {
         const val RequestTimeoutMs = 10_000L
+        const val GutendexTimeoutMs = 6_000L
+        const val FallbackTimeoutMs = 20_000L
         const val RetryDelayMs = 800L
     }
 }

@@ -36,7 +36,7 @@ interface OpenLibraryApi {
         @Query("q") query: String = "ebook_access:public",
         @Query("subject") subject: String? = null,
         @Query("limit") limit: Int = 30,
-        @Query("fields") fields: String = "key,title,author_name,first_publish_year,ebook_access,has_fulltext,ia,language"
+        @Query("fields") fields: String = "key,title,author_name,first_publish_year,ebook_access,has_fulltext,ia,language,cover_i"
     ): OpenLibrarySearchResponse
 
     @GET("works/{key}.json")

@@ -53,7 +53,8 @@ object GutendexMapper {
         authors: List<String>,
         languages: List<String>,
         ebookAccess: String?,
-        archiveIds: List<String>
+        archiveIds: List<String>,
+        coverId: Int? = null
     ): FreeBook? {
         if (title.isNullOrBlank() || ebookAccess != "public") return null
         val id = archiveIds.firstOrNull { it.isNotBlank() }?.trim() ?: return null
@@ -67,7 +68,8 @@ object GutendexMapper {
             textUrl = archiveTextUrl(id),
             epubUrl = null,
             pdfUrl = null,
-            coverUrl = null,
+            coverUrl = coverId?.takeIf { it > 0 }?.let { "https://covers.openlibrary.org/b/id/$it-M.jpg" }
+                ?: "https://archive.org/services/img/$id",
             source = FreeSource.ArchiveOrg,
             pageUrl = "https://archive.org/details/$id"
         )
