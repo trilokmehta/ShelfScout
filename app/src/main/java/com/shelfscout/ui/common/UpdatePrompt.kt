@@ -104,7 +104,8 @@ fun UpdatePrompt() {
                 confirmButton = {
                     TextButton(onClick = {
                         val file = apk ?: return@TextButton
-                        if (allowed) {
+                        // Check at tap time: the user may have just allowed installs in Settings.
+                        if (UpdateInstaller.canInstall(ctx)) {
                             dismissed = true
                             runCatching { UpdateInstaller.install(ctx, file) }
                         } else {
