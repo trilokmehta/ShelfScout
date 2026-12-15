@@ -42,6 +42,15 @@ object GutenbergText {
             .filter { it.isNotEmpty() }
 
     /**
+     * Drops stray one-to-three character marks that come from page layout rather than the story, such as a
+     * lone roman numeral ("I", "vi") or a stray letter "v" or punctuation. Longer headings are kept.
+     */
+    fun dropStrayMarks(paragraphs: List<String>): List<String> = paragraphs.filter { p ->
+        val t = p.trim()
+        !(t.length <= 3 && t.all { !it.isLetterOrDigit() || it.lowercaseChar() in "ivxlcdm" })
+    }
+
+    /**
      * Drops scanner noise from OCR text (Internet Archive): paragraphs that are mostly symbols, have no
      * real words, or contain long run-together strings. Short headings such as "CHAPTER I" are kept.
      */

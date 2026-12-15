@@ -75,7 +75,7 @@ fun FreeLibraryScreen(
     val context = LocalContext.current
 
     Column(modifier = modifier.fillMaxSize()) {
-        ScreenHeader(title = "Free books", subtitle = "Public domain, free to read", onBack = onBack)
+        ScreenHeader(title = "Free books", subtitle = "Public domain, free to read", onBack = onBack, titleBold = true)
         LazyColumn(contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 24.dp)) {
             item {
                 OutlinedTextField(
@@ -154,7 +154,14 @@ fun FreeLibraryScreen(
                     }
                 }
             } else {
-                item { SectionTitle("Browse by category") }
+                item {
+                    Text(
+                        "Browse by category",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 4.dp)
+                    )
+                }
                 items(FreeCategory.values().toList().chunked(2)) { pair ->
                     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         pair.forEach { category ->
@@ -278,6 +285,7 @@ fun LanguageMenu(current: String, onPick: (String) -> Unit, modifier: Modifier =
             onValueChange = {},
             readOnly = true,
             label = { Text("Language") },
+            singleLine = true,
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) },
             modifier = Modifier.menuAnchor().fillMaxWidth()
         )
@@ -298,6 +306,7 @@ fun SortMenu(current: FreeSort, onPick: (FreeSort) -> Unit, modifier: Modifier =
             onValueChange = {},
             readOnly = true,
             label = { Text("Sort") },
+            singleLine = true,
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) },
             modifier = Modifier.menuAnchor().fillMaxWidth()
         )

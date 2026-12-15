@@ -7,6 +7,19 @@ Every PR into `dev` adds one line under **Unreleased**. At release time, **Unrel
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-16
+
+### Added
+- Free books reader has a light/dark mode switch in the top bar; its thumb icon changes between sun and moon
+
+### Fixed
+- Free books reader no longer shows stray marks such as a lone "I" or "v" from page layout
+- Free books language and sort fields are now the same height and stay on one line
+
+### Changed
+- Free books reader title is bold; Free books header title, subtitle and "Browse by category" are bolder
+- Free books reader has more space between paragraphs
+
 ## [0.6.0] - 2026-12-15
 
 ### Added
