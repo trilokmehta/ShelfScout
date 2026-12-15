@@ -25,6 +25,7 @@ class SettingsViewModel : ViewModel() {
     fun setShowPossible(v: Boolean) = save { prefs.setShowPossibleMatches(v) }
     fun setVibrate(v: Boolean) = save { prefs.setVibrateOnMatch(v) }
     fun setAutoMarkFound(v: Boolean) = save { prefs.setAutoMarkFound(v) }
+    fun setMusicWifiOnly(v: Boolean) = save { prefs.setMusicWifiOnly(v) }
 
     private val _cacheInfo = MutableStateFlow(read())
     val cacheInfo: StateFlow<String> = _cacheInfo.asStateFlow()

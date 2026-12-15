@@ -38,14 +38,21 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
-import androidx.navigation.compose.rememberNavController
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.ui.platform.LocalContext
+import com.shelfscout.di.ServiceLocator
+import com.shelfscout.music.MusicActions
+import com.shelfscout.music.playback.MusicPlayer
 import com.shelfscout.ui.discover.DiscoverScreen
 import com.shelfscout.ui.found.FoundScreen
 import com.shelfscout.ui.home.HomeScreen
+import com.shelfscout.ui.music.MiniPlayer
 import com.shelfscout.ui.music.MusicScreen
+import com.shelfscout.ui.music.NowPlayingScreen
 import com.shelfscout.ui.scan.ScanScreen
 import com.shelfscout.ui.settings.SettingsScreen
 import com.shelfscout.ui.trending.TrendingScreen
@@ -57,11 +64,15 @@ object Screen {
     const val Trending = "trending"
     const val Wishlist = "wishlist"
     const val Music = "music"
+    const val NowPlaying = "now_playing"
     const val Scan = "scan"
     const val Found = "found"
     const val Shelf = "shelf"
     const val Settings = "settings"
 }
+
+/** True on the screens that use the black and white Music theme. */
+fun isMusicRoute(route: String?): Boolean = route == Screen.Music || route == Screen.NowPlaying
 
 /** Barcode scanner icon: scan brackets around vertical bars. [bold] draws thicker bars for the selected state. */
 private fun barcodeScanner(bold: Boolean): ImageVector = ImageVector.Builder(
@@ -105,10 +116,14 @@ private val navItems = listOf(
 )
 
 @Composable
-fun AppNavigator() {
-    val navController = rememberNavController()
+fun AppNavigator(navController: NavHostController) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route ?: Screen.Home
+    // Now Playing belongs to the Music tab, so that tab stays highlighted there.
+    val tabRoute = if (currentRoute == Screen.NowPlaying) Screen.Music else currentRoute
+    val context = LocalContext.current
+    val playerState by MusicPlayer.state.collectAsStateWithLifecycle()
+    val showMiniPlayer = playerState.hasTrack && currentRoute != Screen.NowPlaying
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -116,10 +131,19 @@ fun AppNavigator() {
             // standard full-width bar: content ends exactly where it begins, nothing overlaps
             Surface(color = MaterialTheme.colorScheme.surface, tonalElevation = 3.dp, shadowElevation = 8.dp) {
                 Column {
+                    if (showMiniPlayer) {
+                        MiniPlayer(
+                            state = playerState,
+                            onOpen = { navController.navigate(Screen.NowPlaying) { launchSingleTop = true } },
+                            onToggle = {
+                                MusicActions.togglePlayback(context, playerState.isPlaying, ServiceLocator.settings.value.musicWifiOnly)
+                            }
+                        )
+                    }
                     androidx.compose.material3.HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                     NavigationBar(containerColor = Color.Transparent, tonalElevation = 0.dp, modifier = Modifier.padding(horizontal = 12.dp).height(86.dp)) {
                         navItems.forEach { item ->
-                            val selected = currentRoute == item.route
+                            val selected = tabRoute == item.route
                             NavigationBarItem(
                                 selected = selected,
                                 onClick = {
@@ -170,6 +194,7 @@ fun AppNavigator() {
                     onScan = { navController.navigate(Screen.Scan) { launchSingleTop = true } },
                     onDiscover = { navController.navigate(Screen.Discover) { launchSingleTop = true } },
                     onShelf = { navController.navigate(Screen.Shelf) { launchSingleTop = true } },
+                    onMusic = { navController.navigate(Screen.Music) { launchSingleTop = true } },
                     modifier = pad
                 )
             }
@@ -177,6 +202,7 @@ fun AppNavigator() {
             composable(Screen.Trending) { TrendingScreen(modifier = pad) }
             composable(Screen.Wishlist) { WishlistScreen(modifier = pad) }
             composable(Screen.Music) { MusicScreen(modifier = pad) }
+            composable(Screen.NowPlaying) { NowPlayingScreen(onBack = { navController.popBackStack() }, modifier = pad) }
             composable(Screen.Scan) { ScanScreen(modifier = pad) }
             composable(Screen.Found) { FoundScreen(modifier = pad) }
             composable(Screen.Shelf) { WishlistScreen(modifier = pad, initialSegment = 2) }

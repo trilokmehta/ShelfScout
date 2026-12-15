@@ -14,6 +14,7 @@ Every PR into `dev` adds one line under **Unreleased**. At release time, **Unrel
 - Trending tab Books | Authors toggle: trending and best-rated authors (genre and mood filters), author pages with bio and popular books (#10)
 - Search suggestions while typing in Discover: past searches, wishlist and found books, then Open Library, plus a "Did you mean" hint when nothing matches (#9)
 - Music tab in the bottom bar (placeholder screen) and a Wishlist bookmark icon in the header beside Settings (#12)
+- Study music: streamed lofi, rain, piano and ambient tracks from a public playlist manifest (licence and source shown per track), background playback with lock-screen controls, a mini-player, sleep timer (15/30/60 min), a black and white Music theme, a Home card, and a Wi-Fi-only streaming option in Settings (#8)
 - In-app update prompt: checks the latest GitHub release on launch and offers the APK download
 - Main guard: PRs into main must come from dev or hotfix/*
 - CI (build, tests, lint, secret scan), signed APK releases on tags, recognition unit tests, dev/main branch workflow with auto-merge

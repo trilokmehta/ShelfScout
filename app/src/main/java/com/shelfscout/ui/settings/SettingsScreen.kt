@@ -69,6 +69,9 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
                 ToggleRow("Mark found automatically", "Set a wishlist book to Found when it is a strong match.", settings.autoMarkFound, viewModel::setAutoMarkFound)
             }
         }
+        SettingsCard("Music", "Study music streams from the internet. Nothing is downloaded or saved on your phone.") {
+            ToggleRow("Stream on Wi-Fi only", "Save mobile data: music plays only on Wi-Fi or Ethernet. Off by default.", settings.musicWifiOnly, viewModel::setMusicWifiOnly)
+        }
         SettingsCard("Storage", "Cached book covers: $cacheInfo") {
             OutlinedButton(onClick = { viewModel.clearCache() }) { Text("Clear cached covers") }
         }
