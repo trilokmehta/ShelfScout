@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Book
+import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -44,17 +45,32 @@ import java.io.File
 /** Opens Settings; null on the Settings screen itself (no gear shown there). */
 val LocalOpenSettings = androidx.compose.runtime.compositionLocalOf<(() -> Unit)?> { null }
 
+/** Opens the Wishlist hub (Wishlist | Found); null on the hub itself (no bookmark shown there). */
+val LocalOpenWishlist = androidx.compose.runtime.compositionLocalOf<(() -> Unit)?> { null }
+
 /** Round settings button that sits in every screen's header. */
 @Composable
 fun SettingsGear(modifier: Modifier = Modifier, onDark: Boolean = false) {
     val open = LocalOpenSettings.current ?: return
+    HeaderIconButton(Icons.Filled.Settings, "Settings", open, modifier, onDark)
+}
+
+/** Round bookmark button beside the settings gear; opens the Wishlist hub. */
+@Composable
+fun WishlistButton(modifier: Modifier = Modifier, onDark: Boolean = false) {
+    val open = LocalOpenWishlist.current ?: return
+    HeaderIconButton(Icons.Filled.Bookmark, "Wishlist", open, modifier, onDark)
+}
+
+@Composable
+private fun HeaderIconButton(icon: ImageVector, description: String, onClick: () -> Unit, modifier: Modifier, onDark: Boolean) {
     Box(
         modifier.size(44.dp).clip(androidx.compose.foundation.shape.CircleShape)
             .background(if (onDark) Color(0xAA101410) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f))
-            .clickable(onClick = open),
+            .clickable(onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
-        Icon(Icons.Filled.Settings, contentDescription = "Settings", tint = if (onDark) Color.White else MaterialTheme.colorScheme.onSurfaceVariant)
+        Icon(icon, contentDescription = description, tint = if (onDark) Color.White else MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -74,6 +90,10 @@ fun ScreenHeader(title: String, subtitle: String? = null, illustration: (@Compos
         illustration?.invoke()
         actions()
         Spacer(Modifier.width(8.dp))
+        if (LocalOpenWishlist.current != null) {
+            WishlistButton()
+            Spacer(Modifier.width(8.dp))
+        }
         SettingsGear()
     }
 }

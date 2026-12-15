@@ -17,8 +17,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.LocalFireDepartment
-import androidx.compose.material.icons.outlined.BookmarkBorder
-import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.outlined.MusicNote
+import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Surface
 import androidx.compose.material3.NavigationBarItemDefaults
@@ -45,6 +45,7 @@ import androidx.navigation.compose.rememberNavController
 import com.shelfscout.ui.discover.DiscoverScreen
 import com.shelfscout.ui.found.FoundScreen
 import com.shelfscout.ui.home.HomeScreen
+import com.shelfscout.ui.music.MusicScreen
 import com.shelfscout.ui.scan.ScanScreen
 import com.shelfscout.ui.settings.SettingsScreen
 import com.shelfscout.ui.trending.TrendingScreen
@@ -55,6 +56,7 @@ object Screen {
     const val Discover = "discover"
     const val Trending = "trending"
     const val Wishlist = "wishlist"
+    const val Music = "music"
     const val Scan = "scan"
     const val Found = "found"
     const val Settings = "settings"
@@ -98,7 +100,7 @@ private val navItems = listOf(
     NavItem(Screen.Discover, "Discover", Icons.Outlined.Search, Icons.Filled.Search),
     NavItem(Screen.Scan, "Scan", BarcodeScannerIcon, BarcodeScannerIconFilled),
     NavItem(Screen.Trending, "Trending", Icons.Outlined.LocalFireDepartment, Icons.Filled.LocalFireDepartment),
-    NavItem(Screen.Wishlist, "Wishlist", Icons.Outlined.BookmarkBorder, Icons.Filled.Bookmark)
+    NavItem(Screen.Music, "Music", Icons.Outlined.MusicNote, Icons.Filled.MusicNote)
 )
 
 @Composable
@@ -116,7 +118,7 @@ fun AppNavigator() {
                     androidx.compose.material3.HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                     NavigationBar(containerColor = Color.Transparent, tonalElevation = 0.dp, modifier = Modifier.padding(horizontal = 12.dp).height(86.dp)) {
                         navItems.forEach { item ->
-                            val selected = currentRoute == item.route || (item.route == Screen.Wishlist && currentRoute == Screen.Found)
+                            val selected = currentRoute == item.route
                             NavigationBarItem(
                                 selected = selected,
                                 onClick = {
@@ -151,7 +153,8 @@ fun AppNavigator() {
     ) { innerPadding ->
         val pad = Modifier.padding(bottom = innerPadding.calculateBottomPadding())
         androidx.compose.runtime.CompositionLocalProvider(
-            com.shelfscout.ui.common.LocalOpenSettings provides (if (currentRoute == Screen.Settings) null else ({ navController.navigate(Screen.Settings) { launchSingleTop = true } }))
+            com.shelfscout.ui.common.LocalOpenSettings provides (if (currentRoute == Screen.Settings) null else ({ navController.navigate(Screen.Settings) { launchSingleTop = true } })),
+            com.shelfscout.ui.common.LocalOpenWishlist provides (if (currentRoute == Screen.Wishlist || currentRoute == Screen.Found) null else ({ navController.navigate(Screen.Wishlist) { launchSingleTop = true } }))
         ) {
         com.shelfscout.ui.common.BookDetailsHost {
         NavHost(
@@ -163,8 +166,6 @@ fun AppNavigator() {
         ) {
             composable(Screen.Home) {
                 HomeScreen(
-                    onFoundSelected = { navController.navigate(Screen.Wishlist) { launchSingleTop = true } },
-                    onSettingsSelected = { navController.navigate(Screen.Settings) },
                     onScan = { navController.navigate(Screen.Scan) { launchSingleTop = true } },
                     onDiscover = { navController.navigate(Screen.Discover) { launchSingleTop = true } },
                     modifier = pad
@@ -173,6 +174,7 @@ fun AppNavigator() {
             composable(Screen.Discover) { DiscoverScreen(modifier = pad) }
             composable(Screen.Trending) { TrendingScreen(modifier = pad) }
             composable(Screen.Wishlist) { WishlistScreen(modifier = pad) }
+            composable(Screen.Music) { MusicScreen(modifier = pad) }
             composable(Screen.Scan) { ScanScreen(modifier = pad) }
             composable(Screen.Found) { FoundScreen(modifier = pad) }
             composable(Screen.Settings) { SettingsScreen(modifier = pad) }
