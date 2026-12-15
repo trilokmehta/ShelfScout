@@ -8,6 +8,7 @@ Every PR into `dev` adds one line under **Unreleased**. At release time, **Unrel
 ## [Unreleased]
 
 ### Added
+- Search suggestions while typing in Discover: past searches, wishlist and found books, then Open Library, plus a "Did you mean" hint when nothing matches (#9)
 - Music tab in the bottom bar (placeholder screen) and a Wishlist bookmark icon in the header beside Settings (#12)
 - In-app update prompt: checks the latest GitHub release on launch and offers the APK download
 - Main guard: PRs into main must come from dev or hotfix/*
