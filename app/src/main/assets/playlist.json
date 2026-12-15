@@ -113,6 +113,305 @@
       "audioUrl": "https://archive.org/download/trane-space-ambient/Tr%C3%A4ne%20-%20Weltraum.mp3",
       "album": "Space Ambient EP",
       "coverUrl": "https://archive.org/services/img/trane-space-ambient"
+    },
+    {
+      "title": "Crying those tears I've kept so long",
+      "artist": "Loyalty Freak Music",
+      "album": "Lofi Ambient Songs",
+      "durationSec": 116,
+      "coverUrl": "https://archive.org/services/img/lofi-ambient-songs",
+      "tags": [
+        "lofi"
+      ],
+      "license": "CC0 1.0",
+      "sourceUrl": "https://archive.org/details/lofi-ambient-songs",
+      "audioUrl": "https://archive.org/download/lofi-ambient-songs/Crying%20those%20tears%20I%27ve%20kept%20so%20long.mp3"
+    },
+    {
+      "title": "Drowning in your smile",
+      "artist": "Loyalty Freak Music",
+      "album": "Lofi Ambient Songs",
+      "durationSec": 205,
+      "coverUrl": "https://archive.org/services/img/lofi-ambient-songs",
+      "tags": [
+        "lofi"
+      ],
+      "license": "CC0 1.0",
+      "sourceUrl": "https://archive.org/details/lofi-ambient-songs",
+      "audioUrl": "https://archive.org/download/lofi-ambient-songs/Lack%20of%20Color%20-%20Drowning%20in%20your%20smile.mp3"
+    },
+    {
+      "title": "I'm glad you are here with me",
+      "artist": "Loyalty Freak Music",
+      "album": "Lofi Ambient Songs",
+      "durationSec": 126,
+      "coverUrl": "https://archive.org/services/img/lofi-ambient-songs",
+      "tags": [
+        "lofi"
+      ],
+      "license": "CC0 1.0",
+      "sourceUrl": "https://archive.org/details/lofi-ambient-songs",
+      "audioUrl": "https://archive.org/download/lofi-ambient-songs/Lack%20of%20Color%20-%20I%27m%20glad%20you%20are%20here%20with%20me.mp3"
+    },
+    {
+      "title": "Sugar and coffee",
+      "artist": "Loyalty Freak Music",
+      "album": "Lofi Ambient Songs",
+      "durationSec": 106,
+      "coverUrl": "https://archive.org/services/img/lofi-ambient-songs",
+      "tags": [
+        "lofi"
+      ],
+      "license": "CC0 1.0",
+      "sourceUrl": "https://archive.org/details/lofi-ambient-songs",
+      "audioUrl": "https://archive.org/download/lofi-ambient-songs/Lack%20of%20Color%20-%20Sugar%20and%20coffee.mp3"
+    },
+    {
+      "title": "This pain is soft but here",
+      "artist": "Loyalty Freak Music",
+      "album": "Lofi Ambient Songs",
+      "durationSec": 115,
+      "coverUrl": "https://archive.org/services/img/lofi-ambient-songs",
+      "tags": [
+        "lofi"
+      ],
+      "license": "CC0 1.0",
+      "sourceUrl": "https://archive.org/details/lofi-ambient-songs",
+      "audioUrl": "https://archive.org/download/lofi-ambient-songs/This%20pain%20is%20soft%20but%20here.mp3"
+    },
+    {
+      "title": "Tone Poetry",
+      "artist": "Alaeddin Hallak",
+      "album": "Calm Pills",
+      "durationSec": 3606,
+      "coverUrl": "https://archive.org/services/img/CalmPills",
+      "tags": [
+        "ambient"
+      ],
+      "license": "CC0 1.0",
+      "sourceUrl": "https://archive.org/details/CalmPills",
+      "audioUrl": "https://archive.org/download/CalmPills/Uplifting_Pills_-_Calm_Pill_10_-_Tone_Poetry_E52E62AA-6353-44AE-BA40-2AE6AD7F1776.mp3"
+    },
+    {
+      "title": "The Healing Lake",
+      "artist": "Alaeddin Hallak",
+      "album": "Calm Pills",
+      "durationSec": 3672,
+      "coverUrl": "https://archive.org/services/img/CalmPills",
+      "tags": [
+        "ambient"
+      ],
+      "license": "CC0 1.0",
+      "sourceUrl": "https://archive.org/details/CalmPills",
+      "audioUrl": "https://archive.org/download/CalmPills/Uplifting_Pills_-_Calm_Pill_11_-_The_Healing_Lake_8BE609A8-7115-4273-8A1A-CE5738459E7A.mp3"
+    },
+    {
+      "title": "It Was Beautiful",
+      "artist": "Alaeddin Hallak",
+      "album": "Calm Pills",
+      "durationSec": 3613,
+      "coverUrl": "https://archive.org/services/img/CalmPills",
+      "tags": [
+        "ambient"
+      ],
+      "license": "CC0 1.0",
+      "sourceUrl": "https://archive.org/details/CalmPills",
+      "audioUrl": "https://archive.org/download/CalmPills/Uplifting_Pills_-_Calm_Pill_12_-_It_Was_Beautiful_A8151772-9133-4709-8419-D74050521F15.mp3"
+    },
+    {
+      "title": "Introverted Chords",
+      "artist": "Alaeddin Hallak",
+      "album": "Calm Pills",
+      "durationSec": 3662,
+      "coverUrl": "https://archive.org/services/img/CalmPills",
+      "tags": [
+        "ambient"
+      ],
+      "license": "CC0 1.0",
+      "sourceUrl": "https://archive.org/details/CalmPills",
+      "audioUrl": "https://archive.org/download/CalmPills/Uplifting_Pills_-_Calm_Pill_13_-_Introverted_Chords_AAA9721C-0CAE-470A-A2CE-A8E1B627463C.mp3"
+    },
+    {
+      "title": "Absolvo",
+      "artist": "Alaeddin Hallak",
+      "album": "Calm Pills",
+      "durationSec": 3650,
+      "coverUrl": "https://archive.org/services/img/CalmPills",
+      "tags": [
+        "ambient"
+      ],
+      "license": "CC0 1.0",
+      "sourceUrl": "https://archive.org/details/CalmPills",
+      "audioUrl": "https://archive.org/download/CalmPills/Uplifting_Pills_-_Calm_Pill_14_-_Absolvo_6C9066FC-B86B-4525-A504-62E7EC98DF73.mp3"
+    },
+    {
+      "title": "New Beginnings",
+      "artist": "Alaeddin Hallak",
+      "album": "Chill Pills",
+      "durationSec": 3529,
+      "coverUrl": "https://archive.org/services/img/ChillPills",
+      "tags": [
+        "lofi"
+      ],
+      "license": "CC0 1.0",
+      "sourceUrl": "https://archive.org/details/ChillPills",
+      "audioUrl": "https://archive.org/download/ChillPills/Uplifting_Pills_-_Chill_Pill_10_-_New_Beginnings_0711CD74-C7DC-45C2-B5B0-62F595F7DCFA.mp3"
+    },
+    {
+      "title": "Morning Miracles",
+      "artist": "Alaeddin Hallak",
+      "album": "Chill Pills",
+      "durationSec": 3600,
+      "coverUrl": "https://archive.org/services/img/ChillPills",
+      "tags": [
+        "lofi"
+      ],
+      "license": "CC0 1.0",
+      "sourceUrl": "https://archive.org/details/ChillPills",
+      "audioUrl": "https://archive.org/download/ChillPills/Uplifting_Pills_-_Chill_Pill_11_-_Morning_Miracles_EB2B5A64-38DD-40B3-96EC-3266A9D177C6.mp3"
+    },
+    {
+      "title": "Island of the Mind",
+      "artist": "Alaeddin Hallak",
+      "album": "Chill Pills",
+      "durationSec": 3498,
+      "coverUrl": "https://archive.org/services/img/ChillPills",
+      "tags": [
+        "lofi"
+      ],
+      "license": "CC0 1.0",
+      "sourceUrl": "https://archive.org/details/ChillPills",
+      "audioUrl": "https://archive.org/download/ChillPills/Uplifting_Pills_-_Chill_Pill_12_-_Island_of_the_Mind_6F779460-24AC-47AB-AEC9-F7BE7C34DFDC.mp3"
+    },
+    {
+      "title": "Journeys of a Dreamer",
+      "artist": "Alaeddin Hallak",
+      "album": "Chill Pills",
+      "durationSec": 3605,
+      "coverUrl": "https://archive.org/services/img/ChillPills",
+      "tags": [
+        "lofi"
+      ],
+      "license": "CC0 1.0",
+      "sourceUrl": "https://archive.org/details/ChillPills",
+      "audioUrl": "https://archive.org/download/ChillPills/Uplifting_Pills_-_Chill_Pill_13_-_Journeys_of_a_Dreamer_F5F4E290-519C-4B74-B520-2466017EDCB3.mp3"
+    },
+    {
+      "title": "A Tropical Rain Forest 1",
+      "artist": "Nature Sounds",
+      "album": "Rain Sounds",
+      "durationSec": 1884,
+      "coverUrl": "https://archive.org/services/img/relaxingrainsounds",
+      "tags": [
+        "rain"
+      ],
+      "license": "CC0 1.0",
+      "sourceUrl": "https://archive.org/details/relaxingrainsounds",
+      "audioUrl": "https://archive.org/download/relaxingrainsounds/A%20Tropical%20Rain%20Forest%201.mp3"
+    },
+    {
+      "title": "A Tropical Rain Forest 2",
+      "artist": "Nature Sounds",
+      "album": "Rain Sounds",
+      "durationSec": 1623,
+      "coverUrl": "https://archive.org/services/img/relaxingrainsounds",
+      "tags": [
+        "rain"
+      ],
+      "license": "CC0 1.0",
+      "sourceUrl": "https://archive.org/details/relaxingrainsounds",
+      "audioUrl": "https://archive.org/download/relaxingrainsounds/A%20Tropical%20Rain%20Forest%202.mp3"
+    },
+    {
+      "title": "Birds in the Rain Part 1",
+      "artist": "Nature Sounds",
+      "album": "Rain Sounds",
+      "durationSec": 1285,
+      "coverUrl": "https://archive.org/services/img/relaxingrainsounds",
+      "tags": [
+        "rain"
+      ],
+      "license": "CC0 1.0",
+      "sourceUrl": "https://archive.org/details/relaxingrainsounds",
+      "audioUrl": "https://archive.org/download/relaxingrainsounds/Birds%20in%20the%20Rain%20Part%201.mp3"
+    },
+    {
+      "title": "Birds in the Rain Part 2",
+      "artist": "Nature Sounds",
+      "album": "Rain Sounds",
+      "durationSec": 1348,
+      "coverUrl": "https://archive.org/services/img/relaxingrainsounds",
+      "tags": [
+        "rain"
+      ],
+      "license": "CC0 1.0",
+      "sourceUrl": "https://archive.org/details/relaxingrainsounds",
+      "audioUrl": "https://archive.org/download/relaxingrainsounds/Birds%20in%20the%20Rain%20Part%202.mp3"
+    },
+    {
+      "title": "Light Gentle Rain Part 1",
+      "artist": "Nature Sounds",
+      "album": "Rain Sounds",
+      "durationSec": 1909,
+      "coverUrl": "https://archive.org/services/img/relaxingrainsounds",
+      "tags": [
+        "rain"
+      ],
+      "license": "CC0 1.0",
+      "sourceUrl": "https://archive.org/details/relaxingrainsounds",
+      "audioUrl": "https://archive.org/download/relaxingrainsounds/Light%20Gentle%20Rain%20Part%201.mp3"
+    },
+    {
+      "title": "Light Gentle Rain",
+      "artist": "Nature Sounds",
+      "album": "Nature Sounds",
+      "durationSec": 2160,
+      "coverUrl": "https://archive.org/services/img/naturesounds-soundtheraphy",
+      "tags": [
+        "rain"
+      ],
+      "license": "CC0 1.0",
+      "sourceUrl": "https://archive.org/details/naturesounds-soundtheraphy",
+      "audioUrl": "https://archive.org/download/naturesounds-soundtheraphy/Light%20Gentle%20Rain.mp3"
+    },
+    {
+      "title": "Gentle Rainfall",
+      "artist": "cl0udn0te",
+      "album": "Rain Sounds",
+      "durationSec": 171,
+      "coverUrl": "https://archive.org/services/img/rain-sounds-gentle-rain-thunderstorms",
+      "tags": [
+        "rain"
+      ],
+      "license": "CC0 1.0",
+      "sourceUrl": "https://archive.org/details/rain-sounds-gentle-rain-thunderstorms",
+      "audioUrl": "https://archive.org/download/rain-sounds-gentle-rain-thunderstorms/gentle-rainfall-16960.mp3"
+    },
+    {
+      "title": "Heavy Rain",
+      "artist": "cl0udn0te",
+      "album": "Rain Sounds",
+      "durationSec": 393,
+      "coverUrl": "https://archive.org/services/img/rain-sounds-gentle-rain-thunderstorms",
+      "tags": [
+        "rain"
+      ],
+      "license": "CC0 1.0",
+      "sourceUrl": "https://archive.org/details/rain-sounds-gentle-rain-thunderstorms",
+      "audioUrl": "https://archive.org/download/rain-sounds-gentle-rain-thunderstorms/heavy-rain-52622.mp3"
+    },
+    {
+      "title": "Light Rain",
+      "artist": "cl0udn0te",
+      "album": "Rain Sounds",
+      "durationSec": 104,
+      "coverUrl": "https://archive.org/services/img/rain-sounds-gentle-rain-thunderstorms",
+      "tags": [
+        "rain"
+      ],
+      "license": "CC0 1.0",
+      "sourceUrl": "https://archive.org/details/rain-sounds-gentle-rain-thunderstorms",
+      "audioUrl": "https://archive.org/download/rain-sounds-gentle-rain-thunderstorms/light-rain-109591.mp3"
     }
   ]
 }

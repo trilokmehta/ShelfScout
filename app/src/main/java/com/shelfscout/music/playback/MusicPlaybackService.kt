@@ -21,6 +21,12 @@ class MusicPlaybackService : MediaSessionService() {
     override fun onCreate() {
         super.onCreate()
         val player = ExoPlayer.Builder(this)
+            .setLoadControl(
+                androidx.media3.exoplayer.DefaultLoadControl.Builder()
+                    // Start sooner: 1s of audio is enough to begin, 2s to resume after a stall.
+                    .setBufferDurationsMs(15_000, 60_000, 1_000, 2_000)
+                    .build()
+            )
             .setAudioAttributes(
                 AudioAttributes.Builder()
                     .setUsage(C.USAGE_MEDIA)

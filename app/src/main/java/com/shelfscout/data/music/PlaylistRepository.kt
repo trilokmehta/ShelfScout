@@ -20,8 +20,8 @@ object MusicConfig {
 /** Downloads the playlist manifest. The list is kept in memory only; nothing is saved to disk. */
 class PlaylistRepository(
     private val client: OkHttpClient = OkHttpClient.Builder()
-        .connectTimeout(15, TimeUnit.SECONDS)
-        .readTimeout(20, TimeUnit.SECONDS)
+        .connectTimeout(4, TimeUnit.SECONDS)
+        .readTimeout(5, TimeUnit.SECONDS)
         .build(),
     private val url: String = MusicConfig.PLAYLIST_URL,
     /** Reads the playlist copy bundled in the app; used when the online list is missing or empty. */
