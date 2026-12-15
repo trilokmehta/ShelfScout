@@ -47,6 +47,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -167,8 +170,9 @@ private fun ShelfRows(items: List<ShelfItem>, onOpen: (ShelfItem) -> Unit) {
         groups.forEach { (name, books) ->
             item(key = "h-$name") {
                 Text(
-                    if (name.isEmpty()) "Unsorted" else name,
+                    "${if (name.isEmpty()) "Unsorted" else name}  ·  ${books.size}",
                     style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 12.dp, bottom = 4.dp)
                 )
             }
@@ -177,15 +181,15 @@ private fun ShelfRows(items: List<ShelfItem>, onOpen: (ShelfItem) -> Unit) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Bottom) {
                         row.forEach { item ->
                             Column(Modifier.weight(1f).clickable { onOpen(item) }, horizontalAlignment = Alignment.CenterHorizontally) {
-                                BookCover(localPath = item.coverLocalPath, modifier = Modifier.fillMaxWidth().height(120.dp))
+                                BookCover(localPath = item.coverLocalPath, modifier = Modifier.fillMaxWidth().aspectRatio(2f / 3f).shadow(6.dp, RoundedCornerShape(4.dp)))
                             }
                         }
                         repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
                     }
                     // wooden plank the books rest on
                     Box(
-                        Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(2.dp))
-                            .background(MaterialTheme.colorScheme.tertiaryContainer)
+                        Modifier.fillMaxWidth().height(10.dp).shadow(2.dp, RoundedCornerShape(3.dp))
+                            .clip(RoundedCornerShape(3.dp)).background(Color(0xFF8B5E3C))
                     )
                 }
             }
