@@ -433,7 +433,7 @@ lb.onclick=()=>lb.classList.remove('on');
 // copy
 document.querySelectorAll('.copy').forEach(b=>b.onclick=()=>{navigator.clipboard.writeText(b.nextElementSibling.textContent);b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1500)});
 // latest release
-fetch(`https://api.github.com/repos/${REPO}/releases/latest`).then(r=>r.ok?r.json():Promise.reject()).then(r=>{
+Promise.resolve().then(loadSnap).then(()=>gh('/releases/latest')).then(r=>{
   const apk=(r.assets||[]).find(a=>/\.apk$/i.test(a.name));
   if(apk){dl.href=apk.browser_download_url;dl2.href=apk.browser_download_url}
   ver.textContent=`Latest: ${r.tag_name} · ${new Date(r.published_at).toLocaleDateString()}${apk?' · '+(apk.size/1048576).toFixed(1)+' MB':''} · Android 7.0+`;
@@ -461,7 +461,14 @@ loadLog();
 // ===== live GitHub activity =====
 const API=`https://api.github.com/repos/${REPO}`;
 const I=(n,c='')=>`<svg class="ico ${c}"><use href="#i-${n}"/></svg>`;
+// Snapshot written by the Pages build (scripts/snapshot.mjs). Visitors read this file
+// first, so they only call the GitHub API directly if the snapshot is missing an endpoint.
+let SNAP=null,SNAPAT=null;
+async function loadSnap(){
+  try{const r=await fetch('data.json',{cache:'no-cache'});if(r.ok){const j=await r.json();SNAP=j.data||null;SNAPAT=j.generated||null}}catch(e){}
+}
 async function gh(p){
+  if(SNAP&&p in SNAP)return SNAP[p];
   // no-cache => conditional request (ETag); a 304 does not count against GitHub's rate limit
   const r=await fetch(API+p,{cache:'no-cache'});if(!r.ok)throw new Error(r.status);return r.json();
 }
@@ -635,7 +642,7 @@ async function loadActivity(){
   if(busy)return;busy=true;document.body.classList.add('syncing');
   const box=document.getElementById('rows');
   try{
-    D.repo=await gh('');
+    await loadSnap();D.repo=await gh('');
     const jobs={pulls:'/pulls?state=all&per_page=100',issues:'/issues?state=all&per_page=100',branches:'/branches?per_page=100',runs:'/actions/runs?per_page=100',releases:'/releases?per_page=100',commits:'/commits?per_page=100',people:'/contributors?per_page=30',langs:'/languages'};
     await Promise.all([...Object.entries(jobs).map(async([k,p])=>{try{let d=await gh(p);if(k==='runs')d=d.workflow_runs;if(k==='issues')d=d.filter(i=>!i.pull_request);D[k]=d}catch(e){D[k]=D[k]||(k==='langs'?{}:[])}}),loadUnreleased().then(u=>D.unreleased=u)]);
     renderKPIs();renderChart();renderFeed();renderPipe();renderIssues();renderNext();renderCI();renderTeam();renderTabs();renderRows();
@@ -654,7 +661,7 @@ loadActivity();
 setInterval(()=>{if(!document.hidden)loadActivity()},PERIOD);
 setInterval(()=>{
   if(!last)return;const s=Math.round((now()-last)/1000);
-  document.getElementById('upd').textContent=`Synced ${s}s ago`;
+  document.getElementById('upd').textContent=`Synced ${s}s ago${SNAPAT?' · data '+ago(SNAPAT):''}`;
   document.getElementById('rbar').style.width=Math.min(100,100*(now()-last)/PERIOD)+'%';
   document.getElementById('clock').textContent=new Date().toLocaleTimeString();
 },1000);

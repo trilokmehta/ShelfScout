@@ -1,10 +1,14 @@
 name: Deploy site
 
 # Publishes docs/ (the single-page site) to GitHub Pages.
+# Every 10 minutes it also writes a fresh GitHub data snapshot into the build
+# (docs/data.json, not committed), so visitors never call the GitHub API directly.
 on:
   push:
     branches: [main]
-    paths: ['docs/**', '.github/workflows/pages.yml']
+    paths: ['docs/**', '.github/workflows/pages.yml', 'scripts/snapshot.mjs']
+  schedule:
+    - cron: '*/10 * * * *'
   workflow_dispatch:
 
 permissions:
@@ -23,10 +27,23 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      # Always build the published branch, even when a schedule runs from dev.
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/configure-pages@v5
         with:
           enablement: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      # If this fails, the site still deploys and the page falls back to the live API.
+      - name: Write GitHub data snapshot
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: node scripts/snapshot.mjs docs/data.json
       - uses: actions/upload-pages-artifact@v3
         with:
           path: docs
