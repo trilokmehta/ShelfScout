@@ -126,7 +126,7 @@ fun UpdatePrompt() {
                 Column {
                     VersionLine(current = currentVersion, latest = info.version)
                     Spacer(Modifier.height(14.dp))
-                    NotesBox(plainNotes(info.notes))
+                    NotesBox(parseNotes(info.notes))
                 }
             },
             confirmButton = {
@@ -159,9 +159,16 @@ fun UpdatePrompt() {
                     )
                     Spacer(Modifier.height(16.dp))
                     if (progress <= 0f) {
-                        LinearProgressIndicator(Modifier.fillMaxWidth())
+                        LinearProgressIndicator(
+                            modifier = Modifier.fillMaxWidth(),
+                            trackColor = MaterialTheme.colorScheme.outlineVariant
+                        )
                     } else {
-                        LinearProgressIndicator(progress = progress, modifier = Modifier.fillMaxWidth())
+                        LinearProgressIndicator(
+                            progress = { progress },
+                            modifier = Modifier.fillMaxWidth(),
+                            trackColor = MaterialTheme.colorScheme.outlineVariant
+                        )
                     }
                     Spacer(Modifier.height(16.dp))
                     Surface(
@@ -178,7 +185,11 @@ fun UpdatePrompt() {
                     }
                 }
             },
-            confirmButton = {}
+            confirmButton = {
+                Button(onClick = {}, enabled = false, modifier = Modifier.fillMaxWidth()) {
+                    Text(if (progress <= 0f) "Starting…" else "Downloading…")
+                }
+            }
         )
 
         Phase.Ready -> AlertDialog(
@@ -276,23 +287,33 @@ private fun VersionLine(current: String?, latest: String) {
     }
 }
 
-/** Turns release-note markdown into plain text: headings become labels, "- " becomes a bullet, and it stops on a line break. */
-private fun plainNotes(raw: String): String {
-    val lines = raw.lines().map { it.trim() }.filter { it.isNotEmpty() }.map { line ->
-        when {
-            line.startsWith("#") -> "\n" + line.trimStart('#').trim()
-            line.startsWith("- ") || line.startsWith("* ") -> "\u2022 " + line.drop(2).trim()
-            else -> line
-        }
-    }
-    val text = lines.joinToString("\n").trim().ifBlank { "Bug fixes and improvements." }
-    if (text.length <= 600) return text
-    val cut = text.take(600).substringBeforeLast('\n')
-    return cut + "\n\u2026"
+/** Removes GitHub markup: [text](link) becomes text, bold markers, "by @user", "in <url>" and bare URLs. */
+private fun cleanNote(raw: String): String =
+    raw.replace(Regex("\\[([^\\]]+)\\]\\([^)]*\\)"), "$1")
+        .replace("**", "").replace("__", "").replace("`", "")
+        .replace(Regex("\\s+by @\\S+"), "")
+        .replace(Regex("\\s+in https?://\\S+"), "")
+        .replace(Regex("https?://\\S+"), "")
+        .trim()
+
+private data class NoteLine(val text: String, val heading: Boolean = false, val bullet: Boolean = false)
+
+/** Turns release-note markdown into short lines: "#" headings become section labels, "- " items become bullets. */
+private fun parseNotes(raw: String): List<NoteLine> {
+    val lines = raw.lines().map { it.trim() }.filter { it.isNotEmpty() && !it.contains("Full Changelog", ignoreCase = true) }
+        .map { line ->
+            when {
+                line.startsWith("#") -> NoteLine(cleanNote(line.trimStart('#')), heading = true)
+                line.startsWith("- ") || line.startsWith("* ") -> NoteLine(cleanNote(line.drop(2)), bullet = true)
+                else -> NoteLine(cleanNote(line))
+            }
+        }.filter { it.text.isNotEmpty() }
+    if (lines.isEmpty()) return listOf(NoteLine("Bug fixes and improvements."))
+    return lines.take(40)
 }
 
 @Composable
-private fun NotesBox(notes: String) {
+private fun NotesBox(notes: List<NoteLine>) {
     Column {
         Text(
             "What's new",
@@ -301,18 +322,38 @@ private fun NotesBox(notes: String) {
         )
         Spacer(Modifier.height(6.dp))
         Surface(
-            shape = RoundedCornerShape(12.dp),
+            shape = RoundedCornerShape(16.dp),
             color = MaterialTheme.colorScheme.surfaceVariant,
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text(
-                notes,
-                style = MaterialTheme.typography.bodyMedium,
+            Column(
                 modifier = Modifier
-                    .padding(12.dp)
-                    .heightIn(max = 180.dp)
+                    .padding(horizontal = 14.dp, vertical = 12.dp)
+                    .heightIn(max = 220.dp)
                     .verticalScroll(rememberScrollState())
-            )
+            ) {
+                notes.forEachIndexed { i, line ->
+                    when {
+                        line.heading -> Text(
+                            line.text,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(top = if (i == 0) 0.dp else 10.dp, bottom = 2.dp)
+                        )
+                        line.bullet -> Row(modifier = Modifier.padding(vertical = 2.dp)) {
+                            Text(
+                                "\u2022",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.padding(end = 8.dp)
+                            )
+                            Text(line.text, style = MaterialTheme.typography.bodyMedium)
+                        }
+                        else -> Text(line.text, style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
+            }
         }
     }
 }
