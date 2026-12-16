@@ -52,6 +52,10 @@ nav .links a:hover{color:var(--accent)}
 .shots{display:flex;gap:16px;overflow-x:auto;padding:8px 20px 20px;scroll-snap-type:x mandatory}
 .shots figure{flex:none;width:210px;scroll-snap-align:center;text-align:center}
 .shots img{border-radius:18px;border:1px solid var(--line);box-shadow:0 8px 24px #0004;cursor:zoom-in}
+.shots figure.miss img{display:none}
+.shot-missing{display:none;height:360px;border:1px dashed var(--line);border-radius:18px;background:var(--card);color:var(--mute);place-items:center;padding:16px;font-size:.85rem}
+.shot-missing svg{width:40px;height:40px;color:var(--accent);display:block;margin:0 auto 8px}
+.shots figure.miss .shot-missing{display:grid}
 .shots figcaption{font-size:.85rem;color:var(--mute);margin-top:8px}
 .shots figcaption b{color:var(--text);display:block}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
@@ -427,8 +431,27 @@ tb.onclick=()=>setTheme(!root.classList.contains('light'));
 // screenshots
 const shots=[['home','Home','Your hunt at a glance'],['scan','Scan','Point at a shelf, matches light up'],['discover','Discover','Search Open Library'],['trending','Trending',"Today's most-opened books"],['trending-shelves','Browse shelves','Genre and mood rows'],['wishlist','Wishlist','Track what you want'],['details','Book details','Ratings, editions, links'],['found','Found books','Everything you spotted'],['settings','Settings','Theme, speed, sensitivity']];
 const lb=document.getElementById('lightbox');
-document.getElementById('shots').innerHTML=shots.map(s=>`<figure><img loading="lazy" src="screenshots/${s[0]}.png" alt="${s[1]}"><figcaption><b>${s[1]}</b>${s[2]}</figcaption></figure>`).join('');
-document.getElementById('shots').onclick=e=>{if(e.target.tagName==='IMG'){lb.firstElementChild.src=e.target.src;lb.classList.add('on')}};
+const strip=document.getElementById('shots');
+strip.innerHTML=shots.map(s=>`<figure><img loading="lazy" src="screenshots/${s[0]}.png" alt="${s[1]}" onerror="this.closest('figure').classList.add('miss')"><div class="shot-missing"><div><svg aria-hidden="true"><use href="#i-image"/></svg>Screenshot coming soon</div></div><figcaption><b>${s[1]}</b>${s[2]}</figcaption></figure>`).join('');
+strip.onclick=e=>{if(e.target.tagName==='IMG'){lb.firstElementChild.src=e.target.src;lb.classList.add('on')}};
+// auto-slide: advance one screenshot every 4s, loop, pause on hover/touch/focus
+let autoT=null,pausedUntil=0;
+const slideNext=()=>{
+  if(Date.now()<pausedUntil||document.hidden||lb.classList.contains('on'))return;
+  const f=strip.querySelector('figure');if(!f)return;
+  const step=f.offsetWidth+16;
+  if(strip.scrollLeft+strip.clientWidth>=strip.scrollWidth-4)strip.scrollTo({left:0,behavior:'smooth'});
+  else strip.scrollBy({left:step,behavior:'smooth'});
+};
+const pauseSlide=ms=>{pausedUntil=Date.now()+ms};
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  autoT=setInterval(slideNext,4000);
+  strip.addEventListener('mouseenter',()=>pauseSlide(1e9));
+  strip.addEventListener('mouseleave',()=>pauseSlide(1500));
+  strip.addEventListener('touchstart',()=>pauseSlide(6000),{passive:true});
+  strip.addEventListener('focusin',()=>pauseSlide(1e9));
+  strip.addEventListener('focusout',()=>pauseSlide(1500));
+}
 lb.onclick=()=>lb.classList.remove('on');
 // copy
 document.querySelectorAll('.copy').forEach(b=>b.onclick=()=>{navigator.clipboard.writeText(b.nextElementSibling.textContent);b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1500)});
