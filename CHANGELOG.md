@@ -7,6 +7,8 @@ Every PR into `dev` adds one line under **Unreleased**. At release time, **Unrel
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-12-16
+
 ### Changed
 - Update prompt: cleaner layout with version and "What's new", a large percentage while downloading, and a clear error if the installer cannot open
 - Update download shows one progress notification that turns into "ready to install"
