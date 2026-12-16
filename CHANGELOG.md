@@ -7,6 +7,8 @@ Every PR into `dev` adds one line under **Unreleased**. At release time, **Unrel
 
 ## [Unreleased]
 
+## [0.8.3] - 2026-12-17
+
 ### Changed
 - Project site data deploy no longer fails on merged PRs; a push to dev refreshes it instead (#57)
 - Project site shows scrollbars on the screenshot strip and phone tabs (#55)
