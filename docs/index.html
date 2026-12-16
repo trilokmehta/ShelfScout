@@ -49,7 +49,8 @@ nav .links a:hover{color:var(--accent)}
 .badges{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:26px}
 .badges span{font-size:.8rem;padding:4px 12px;border:1px solid var(--line);border-radius:999px;color:var(--mute);background:var(--card)}
 .ver{margin-top:14px;font-size:.88rem;color:var(--mute)}
-.shots{display:flex;gap:16px;overflow-x:auto;padding:8px 20px 20px;scroll-snap-type:x mandatory}
+.shots{display:flex;gap:16px;overflow-x:auto;padding:8px 20px 20px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.shots::-webkit-scrollbar{display:none}
 .shots figure{flex:none;width:210px;scroll-snap-align:center;text-align:center}
 .shots img{border-radius:18px;border:1px solid var(--line);box-shadow:0 8px 24px #0004;cursor:zoom-in}
 .shots figure.miss img{display:none}
