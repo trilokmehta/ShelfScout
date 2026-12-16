@@ -9,6 +9,7 @@ Every PR into `dev` adds one line under **Unreleased**. At release time, **Unrel
 
 ### Changed
 - README links to the project site and live dashboard (#45)
+- Project website works on phones: tighter layout, stacked nav and controls (#47)
 
 ## [0.8.2] - 2026-12-17
 

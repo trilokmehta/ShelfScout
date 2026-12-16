@@ -236,6 +236,38 @@ body.syncing #sync .ico{animation:spin 1s linear infinite}
 .explorer .rows{box-shadow:none}
 #toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,30px);opacity:0;pointer-events:none;background:var(--accent);color:var(--ink);font-weight:600;font-size:.88rem;padding:10px 18px;border-radius:99px;box-shadow:0 10px 30px #0006;transition:.35s;z-index:60;max-width:90vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* ===== phones ===== */
+@media(max-width:720px){
+  .wrap{padding:0 16px}
+  section{padding:48px 0}
+  section.live{padding:28px 0 44px}
+  nav .wrap{height:auto;flex-wrap:wrap;gap:8px 12px;padding-top:10px;padding-bottom:10px}
+  nav .brand{flex:1;font-size:1rem}
+  nav .links{order:3;width:100%;margin-left:0;gap:16px;padding-bottom:4px;scrollbar-width:none}
+  nav .links::-webkit-scrollbar{display:none}
+  .hero{padding:44px 0 36px}
+  .hero .cta .btn{width:100%;justify-content:center}
+  .hero .cta{flex-direction:column;align-items:stretch;max-width:320px;margin:0 auto}
+  .badges span{font-size:.75rem}
+  .shots figure{width:170px}
+  .lead{margin-bottom:24px}
+  .mc-head{flex-direction:column;align-items:flex-start}
+  .clockbox{align-items:flex-start}
+  .mc-status{width:100%;justify-content:space-between}
+  .tabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+  .tab{flex:none}
+  .row{flex-wrap:wrap}
+  .row .r{margin-left:30px}
+  .panel{padding:14px}
+  .kpi{padding:12px}
+  .kv b{font-size:1.5rem}
+  .stat b{font-size:1.5rem}
+  table th{width:auto}
+  .kpair{flex-wrap:wrap}
+  .kpair div{flex:1 1 45%}
+  .avs a img{width:36px;height:36px}
+}
 </style>
 </head>
 <body>
