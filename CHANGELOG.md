@@ -7,6 +7,9 @@ Every PR into `dev` adds one line under **Unreleased**. At release time, **Unrel
 
 ## [Unreleased]
 
+### Fixed
+- Update dialog explains when an install can't be updated in place (signed with a different key, e.g. a debug build) instead of a vague "package appears to be invalid" error
+
 ### Added
 - Project website on GitHub Pages (`docs/`): live project dashboard with commits, PRs, issues, branches, CI runs, releases and contributors, refreshed from GitHub (#37)
 
