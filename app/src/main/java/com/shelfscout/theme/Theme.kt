@@ -1,8 +1,6 @@
 package com.shelfscout.theme
 
-import android.app.Activity
 import android.content.Context
-import android.content.ContextWrapper
 import android.provider.Settings
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.AnimationSpec
@@ -21,9 +19,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
-import androidx.core.view.WindowCompat
 
 private val AppShapes = Shapes(
     small = RoundedCornerShape(10.dp),
@@ -55,8 +51,6 @@ fun AppTheme(
     var wasMusic by remember { mutableStateOf(musicActive) }
     val animate = !animationsDisabled(LocalContext.current) && (musicActive || wasMusic)
     SideEffect { wasMusic = musicActive }
-
-    SystemBarIcons(darkTheme = darkTheme)
 
     MaterialTheme(
         colorScheme = animatedColorScheme(target, animate),
@@ -113,27 +107,3 @@ private fun animatedColorScheme(target: ColorScheme, animate: Boolean): ColorSch
     )
 }
 
-/**
- * Status and navigation bar icons follow the app's own theme setting (Settings > Theme), not only the
- * system theme: dark theme gives light icons, light theme gives dark icons.
- */
-@Composable
-private fun SystemBarIcons(darkTheme: Boolean) {
-    val view = LocalView.current
-    SideEffect {
-        val activity = view.context.unwrapActivity() ?: return@SideEffect
-        val controller = WindowCompat.getInsetsController(activity.window, view)
-        val lightIcons = !darkTheme
-        controller.isAppearanceLightStatusBars = lightIcons
-        controller.isAppearanceLightNavigationBars = lightIcons
-    }
-}
-
-private fun Context.unwrapActivity(): Activity? {
-    var c: Context? = this
-    while (c is ContextWrapper) {
-        if (c is Activity) return c
-        c = c.baseContext
-    }
-    return null
-}
