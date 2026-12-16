@@ -117,7 +117,7 @@ fun UpdatePrompt() {
                 Column {
                     VersionLine(current = currentVersion, latest = info.version)
                     Spacer(Modifier.height(14.dp))
-                    NotesBox(info.notes.ifBlank { "Bug fixes and improvements." })
+                    NotesBox(plainNotes(info.notes))
                 }
             },
             confirmButton = {
@@ -253,6 +253,21 @@ private fun VersionLine(current: String?, latest: String) {
     }
 }
 
+/** Turns release-note markdown into plain text: headings become labels, "- " becomes a bullet, and it stops on a line break. */
+private fun plainNotes(raw: String): String {
+    val lines = raw.lines().map { it.trim() }.filter { it.isNotEmpty() }.map { line ->
+        when {
+            line.startsWith("#") -> "\n" + line.trimStart('#').trim()
+            line.startsWith("- ") || line.startsWith("* ") -> "\u2022 " + line.drop(2).trim()
+            else -> line
+        }
+    }
+    val text = lines.joinToString("\n").trim().ifBlank { "Bug fixes and improvements." }
+    if (text.length <= 600) return text
+    val cut = text.take(600).substringBeforeLast('\n')
+    return cut + "\n\u2026"
+}
+
 @Composable
 private fun NotesBox(notes: String) {
     Column {
@@ -268,7 +283,7 @@ private fun NotesBox(notes: String) {
             modifier = Modifier.fillMaxWidth()
         ) {
             Text(
-                notes.take(600),
+                notes,
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier
                     .padding(12.dp)
