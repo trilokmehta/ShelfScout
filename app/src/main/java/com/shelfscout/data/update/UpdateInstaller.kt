@@ -77,7 +77,32 @@ object UpdateInstaller {
             target.delete()
             error("Downloaded file is not a ShelfScout package")
         }
+        // Android cannot update an app signed with a different key (e.g. a debug build), and the installer
+        // only says "package appears to be invalid". Catch it here with a clear message instead.
+        if (!sameSigner(context, target)) {
+            target.delete()
+            throw SignatureMismatchException()
+        }
         target
+    }
+
+    /** The installed app was signed with a different key than the update, so it cannot be updated in place. */
+    class SignatureMismatchException : IllegalStateException("Signature mismatch")
+
+    @Suppress("DEPRECATION") // GET_SIGNATURES works on every supported API level (minSdk 24).
+    private fun sameSigner(context: Context, apk: File): Boolean {
+        val pm = context.packageManager
+        val installed = pm.getPackageInfo(context.packageName, android.content.pm.PackageManager.GET_SIGNATURES)
+        val update = pm.getPackageArchiveInfo(apk.absolutePath, android.content.pm.PackageManager.GET_SIGNATURES)
+        return certHashes(installed?.signatures) == certHashes(update?.signatures)
+    }
+
+    private fun certHashes(signatures: Array<android.content.pm.Signature>?): Set<String> {
+        val digest = java.security.MessageDigest.getInstance("SHA-256")
+        return signatures.orEmpty().map { sig ->
+            digest.reset()
+            digest.digest(sig.toByteArray()).joinToString("") { "%02x".format(it) }
+        }.toSet()
     }
 
     /** Opens the system installer on [apk]. Call only when [canInstall] is true. */

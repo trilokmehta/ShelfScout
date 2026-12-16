@@ -60,6 +60,7 @@ fun UpdatePrompt() {
     var progress by remember { mutableFloatStateOf(0f) }
     var apk by remember { mutableStateOf<File?>(null) }
     var errorText by remember { mutableStateOf<String?>(null) }
+    var signatureMismatch by remember { mutableStateOf(false) }
     // Re-read on every resume, so coming back from Settings updates the button without a restart.
     var installAllowed by remember { mutableStateOf(UpdateInstaller.canInstall(ctx)) }
 
@@ -96,6 +97,7 @@ fun UpdatePrompt() {
                 phase = Phase.Ready
                 UpdateNotifier.showReady(ctx, info.version)
             }.onFailure {
+                signatureMismatch = it is UpdateInstaller.SignatureMismatchException
                 errorText = it.message
                 phase = Phase.DownloadFailed
                 UpdateNotifier.cancel(ctx)
@@ -221,7 +223,21 @@ fun UpdatePrompt() {
             dismissButton = { TextButton(onClick = { dismissed = true }) { Text("Later") } }
         )
 
-        Phase.DownloadFailed -> AlertDialog(
+        Phase.DownloadFailed -> if (signatureMismatch) AlertDialog(
+            onDismissRequest = { dismissed = true },
+            icon = { UpdateBadge(error = true) },
+            title = { Text("Can't update this install", fontWeight = FontWeight.Bold) },
+            text = {
+                Text(
+                    "This ShelfScout was installed from a different source (for example a debug build from Android Studio), " +
+                        "so Android won't update it in place. Uninstall ShelfScout, then install v${info.version} from the release page. " +
+                        "Uninstalling deletes your local books and settings, so back them up first.",
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            },
+            confirmButton = { Button(onClick = { openBrowser() }) { Text("Open release page") } },
+            dismissButton = { TextButton(onClick = { dismissed = true }) { Text("Later") } }
+        ) else AlertDialog(
             onDismissRequest = { dismissed = true },
             icon = { UpdateBadge(error = true) },
             title = { Text("Download failed", fontWeight = FontWeight.Bold) },
