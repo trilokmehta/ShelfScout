@@ -15,8 +15,8 @@ android {
         minSdk = 24
         targetSdk = 36
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
-        versionCode = 10
-        versionName = "0.8.1"
+        versionCode = 11
+        versionName = "0.8.2"
     }
 
     // Release signing: CI supplies these env vars from GitHub secrets. Without them (local builds) we fall back to the debug key.
