@@ -1,14 +1,17 @@
 name: Deploy site
 
 # Publishes docs/ (the single-page site) to GitHub Pages.
-# Every 10 minutes it also writes a fresh GitHub data snapshot into the build
+# Each run also writes a fresh GitHub data snapshot into the build
 # (docs/data.json, not committed), so visitors never call the GitHub API directly.
+# The snapshot refreshes on repo events (pushes to dev, merged PRs, releases) because
+# GitHub's cron schedule has not run for this repo; the cron stays as a backup.
 on:
   push:
-    branches: [main]
-    paths: ['docs/**', '.github/workflows/pages.yml', 'scripts/snapshot.mjs']
+    branches: [main, dev]
+  release:
+    types: [published]
   schedule:
-    - cron: '*/10 * * * *'
+    - cron: '3,13,23,33,43,53 * * * *'
   workflow_dispatch:
 
 permissions:
