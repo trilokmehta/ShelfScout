@@ -7,6 +7,9 @@ Every PR into `dev` adds one line under **Unreleased**. At release time, **Unrel
 
 ## [Unreleased]
 
+### Added
+- Project website on GitHub Pages (`docs/`): live project dashboard with commits, PRs, issues, branches, CI runs, releases and contributors, refreshed from GitHub (#37)
+
 ## [0.8.1] - 2026-12-16
 
 ### Changed
