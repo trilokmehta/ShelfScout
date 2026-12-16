@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <paths xmlns:android="http://schemas.android.com/apk/res/android">
-    <cache-files-path name="covers" path="covers/" />
-    <cache-files-path name="updates" path="updates/" />
-    <external-cache-files-path name="external_covers" path="covers/" />
+    <cache-path name="covers" path="covers/" />
+    <cache-path name="updates" path="updates/" />
+    <external-cache-path name="external_covers" path="covers/" />
     <files-path name="photos" path="photos/" />
     <external-files-path name="external_photos" path="photos/" />
 </paths>

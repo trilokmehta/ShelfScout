@@ -7,6 +7,13 @@ Every PR into `dev` adds one line under **Unreleased**. At release time, **Unrel
 
 ## [Unreleased]
 
+### Changed
+- Update prompt: cleaner layout with version and "What's new", percentage while downloading, and a clear error if the installer cannot open
+
+### Fixed
+- Update Install button now opens the installer (the update file was not exposed to the installer)
+- After allowing installs in Settings, the update dialog now updates its button without restarting the app
+
 ## [0.8.0] - 2026-12-16
 
 ### Added
