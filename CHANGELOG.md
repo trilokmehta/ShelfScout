@@ -8,6 +8,7 @@ Every PR into `dev` adds one line under **Unreleased**. At release time, **Unrel
 ## [Unreleased]
 
 ### Changed
+- Project site data deploy no longer fails on merged PRs; a push to dev refreshes it instead (#57)
 - Project site shows scrollbars on the screenshot strip and phone tabs (#55)
 - Project site data refreshes on repo events (pushes to dev, merged PRs, releases) because the timer does not run on GitHub (#53)
 - Project site data refreshes every 10 minutes again: the refresh schedule is moved to an offset minute so GitHub registers it (#51)
