@@ -8,6 +8,8 @@
 
 **Powered by [Erpli](https://erpli.com)**
 
+**🌐 [Project site and live dashboard](https://trilokmehta.github.io/ShelfScout/)**
+
 An offline-first Android app that spots the titles on your wishlist in a live camera view, in a photo, or by barcode, so you never walk out of a bookshop wondering whether you missed one.
 
 ![Platform](https://img.shields.io/badge/platform-Android%207.0%2B-3DDC84?logo=android&logoColor=white)
