@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShelfScout — Find the books you're hunting for</title>
+<meta name="description" content="ShelfScout is an offline-first Android app that spots the books on your wishlist in a live camera view, a photo, or by barcode.">
+<meta property="og:title" content="ShelfScout">
+<meta property="og:description" content="Point your camera at a bookshelf. Find the books you're hunting for.">
+<meta property="og:image" content="screenshots/scan.png">
+<meta name="theme-color" content="#0C2008">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<style>
+:root{
+  --bg:#0b1608;--bg2:#12220d;--card:#162a10;--line:#264019;--text:#eaf3e3;--mute:#9bb08f;
+  --accent:#b6f06a;--accent2:#6fc23a;--ink:#0c2008;
+}
+:root.light{
+  --bg:#f6faf1;--bg2:#eaf2e1;--card:#fff;--line:#d5e3c6;--text:#16260f;--mute:#566a4a;
+  --accent:#2f6d12;--accent2:#4d9a24;--ink:#fff;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text)}
+a{color:var(--accent)}
+img{max-width:100%;display:block}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+section{padding:72px 0}
+section.alt{background:var(--bg2)}
+h2{font-size:clamp(1.6rem,3vw,2.2rem);line-height:1.2;margin-bottom:12px;letter-spacing:-.01em}
+.lead{color:var(--mute);max-width:640px;margin-bottom:36px}
+nav{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:20px;height:58px}
+nav .brand{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--text);text-decoration:none}
+nav .brand img{width:30px;height:30px}
+nav .links{display:flex;gap:18px;margin-left:auto;font-size:.92rem;overflow-x:auto}
+nav .links a{color:var(--mute);text-decoration:none;white-space:nowrap}
+nav .links a:hover{color:var(--accent)}
+.iconbtn{background:none;border:1px solid var(--line);color:var(--text);border-radius:999px;width:36px;height:36px;cursor:pointer;font-size:1rem;flex:none}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:999px;font-weight:600;text-decoration:none;border:1px solid var(--accent);transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn.primary{background:var(--accent);color:var(--ink)}
+.btn.ghost{color:var(--accent)}
+.hero{padding:80px 0 56px;text-align:center;background:radial-gradient(ellipse at top,#24581a55,transparent 65%)}
+.hero img.logo{width:112px;height:112px;margin:0 auto 20px;border-radius:26px;box-shadow:0 12px 40px #0006}
+.hero h1{font-size:clamp(2.2rem,6vw,3.8rem);letter-spacing:-.02em;line-height:1.1}
+.hero p.tag{font-size:1.2rem;color:var(--mute);margin:14px auto 28px;max-width:560px}
+.hero .cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.badges{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:26px}
+.badges span{font-size:.8rem;padding:4px 12px;border:1px solid var(--line);border-radius:999px;color:var(--mute);background:var(--card)}
+.ver{margin-top:14px;font-size:.88rem;color:var(--mute)}
+.shots{display:flex;gap:16px;overflow-x:auto;padding:8px 20px 20px;scroll-snap-type:x mandatory}
+.shots figure{flex:none;width:210px;scroll-snap-align:center;text-align:center}
+.shots img{border-radius:18px;border:1px solid var(--line);box-shadow:0 8px 24px #0004;cursor:zoom-in}
+.shots figcaption{font-size:.85rem;color:var(--mute);margin-top:8px}
+.shots figcaption b{color:var(--text);display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+.card h3{font-size:1.05rem;margin-bottom:6px}
+.card p,.card li{color:var(--mute);font-size:.94rem}
+.card .ic{margin-bottom:10px;color:var(--accent)}
+.ico{width:1.1em;height:1.1em;vertical-align:-.18em;flex:none}
+.card .ic .ico{width:30px;height:30px}
+.btn .ico{width:1.2em;height:1.2em}
+.flow{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:10px;align-items:stretch;margin-top:8px}
+.flow .arrow{align-self:center;color:var(--accent);font-size:1.4rem}
+.flow-top{text-align:center;padding:14px;border:1px dashed var(--accent);border-radius:12px;margin-bottom:12px}
+.flow-out{text-align:center;margin-top:14px;padding:14px;background:var(--accent);color:var(--ink);border-radius:12px;font-weight:600}
+@media(max-width:720px){.flow{grid-template-columns:1fr}.flow .arrow{transform:rotate(90deg);justify-self:center}}
+table{width:100%;border-collapse:collapse;font-size:.94rem}
+td,th{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line)}
+th{color:var(--mute);font-weight:600;width:34%}
+.steps{counter-reset:s;display:grid;gap:14px}
+.steps li{list-style:none;counter-increment:s;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px 16px 62px;position:relative}
+.steps li::before{content:counter(s);position:absolute;left:18px;top:14px;width:32px;height:32px;border-radius:50%;background:var(--accent);color:var(--ink);font-weight:700;display:grid;place-items:center}
+pre,code{font-family:ui-monospace,Consolas,monospace;font-size:.88rem}
+pre{background:#08110600;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow-x:auto;margin-top:10px;position:relative}
+.copy{position:absolute;top:8px;right:8px;font-size:.75rem;padding:3px 10px;border-radius:999px;border:1px solid var(--line);background:var(--bg2);color:var(--mute);cursor:pointer}
+.log{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 22px;max-height:520px;overflow:auto}
+.log h4{margin:18px 0 6px;font-size:1rem}
+.log h5{margin:10px 0 2px;color:var(--accent);font-size:.78rem;text-transform:uppercase;letter-spacing:.06em}
+.log ul{margin-left:20px;color:var(--mute);font-size:.92rem}
+.log .d{color:var(--mute);font-weight:400;font-size:.85rem}
+.roadmap li{list-style:none;padding:6px 0;color:var(--mute)}
+.roadmap li{display:flex;gap:10px;align-items:center}
+.links-grid{display:flex;flex-wrap:wrap;gap:10px}
+footer{padding:36px 0;text-align:center;color:var(--mute);font-size:.88rem;border-top:1px solid var(--line)}
+#lightbox{position:fixed;inset:0;background:#000d;display:none;place-items:center;z-index:50;cursor:zoom-out;padding:20px}
+#lightbox.on{display:grid}
+#lightbox img{max-height:92vh;border-radius:14px}
+
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:22px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.stat b{display:block;font-size:1.5rem;line-height:1.2}
+.stat span{color:var(--mute);font-size:.82rem;display:flex;gap:6px;align-items:center}
+.lang{display:flex;height:10px;border-radius:99px;overflow:hidden;margin:0 0 8px}
+.langkey{display:flex;gap:14px;flex-wrap:wrap;font-size:.82rem;color:var(--mute);margin-bottom:22px}
+.langkey i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tab{background:var(--card);border:1px solid var(--line);color:var(--mute);padding:8px 14px;border-radius:999px;cursor:pointer;font:inherit;font-size:.9rem;display:inline-flex;gap:7px;align-items:center}
+.tab.on{background:var(--accent);color:var(--ink);border-color:var(--accent)}
+.tab em{font-style:normal;font-size:.75rem;opacity:.8}
+.chips{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.chip{background:none;border:1px solid var(--line);color:var(--mute);padding:3px 12px;border-radius:999px;cursor:pointer;font:inherit;font-size:.8rem}
+.chip.on{border-color:var(--accent);color:var(--accent)}
+.rows{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.row{display:flex;gap:12px;align-items:flex-start;padding:12px 16px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .ico{margin-top:4px;width:18px;height:18px}
+.row a.t{color:var(--text);text-decoration:none;font-weight:600}
+.row a.t:hover{color:var(--accent)}
+.row small{display:block;color:var(--mute);font-size:.8rem}
+.row .r{margin-left:auto;font-size:.78rem;color:var(--mute);white-space:nowrap;text-align:right}
+.s-open{color:#3fb950}.s-closed{color:#a371f7}.s-bad{color:#f85149}.s-warn{color:#d29922}.s-mute{color:var(--mute)}
+.lbl{display:inline-block;font-size:.7rem;padding:0 8px;border-radius:99px;border:1px solid var(--line);margin-left:6px;color:var(--mute)}
+.more{display:block;width:100%;padding:10px;background:none;border:0;border-top:1px solid var(--line);color:var(--accent);cursor:pointer;font:inherit}
+.ci-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:12px}
+.meter{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:8px 0 4px}
+.meter i{display:block;height:100%;background:#3fb950}
+.avs{display:flex;gap:6px;flex-wrap:wrap;padding:14px}
+.avs a img{width:44px;height:44px;border-radius:50%;border:1px solid var(--line)}
+.note{padding:18px;color:var(--mute);text-align:center}
+
+.tk{flex:none;display:flex;gap:8px;align-items:center;padding:7px 14px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-size:.82rem;color:var(--mute);text-decoration:none;animation:slide .5s both}
+.tk b{color:var(--text);font-weight:600;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@keyframes slide{from{opacity:0;transform:translateY(8px)}}
+.stat{position:relative;overflow:hidden;transition:transform .2s,border-color .2s;background:linear-gradient(135deg,var(--card),var(--bg2))}
+.stat:hover{transform:translateY(-3px);border-color:var(--accent)}
+.stat::after{content:"";position:absolute;right:-18px;top:-18px;width:64px;height:64px;border-radius:50%;background:var(--accent);opacity:.08}
+.stat b{font-size:1.9rem;background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.rows{box-shadow:0 10px 36px #0003}
+.row{border-left:3px solid transparent;transition:background .15s}
+.row:hover{background:var(--bg2)}
+.row:has(.s-open){border-left-color:#3fb950}.row:has(.s-closed){border-left-color:#a371f7}.row:has(.s-bad){border-left-color:#f85149}.row:has(.s-warn){border-left-color:#d29922}
+.tab{transition:transform .15s}.tab:hover{transform:translateY(-2px)}
+
+/* ===== dashboard ===== */
+section.live{padding:40px 0 64px;background:radial-gradient(1200px 400px at 50% -100px,#2f6d1233,transparent),var(--bg)}
+#mc{max-width:1280px}
+.mc-head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap}
+.eyebrow{display:flex;gap:8px;align-items:center;font-size:.75rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+.mc-head h2{margin:4px 0 2px}
+.sub{color:var(--mute);font-size:.92rem}
+.mc-status{display:flex;align-items:center;gap:14px}
+.clockbox{display:flex;flex-direction:column;align-items:flex-end;line-height:1.2}
+.clockbox span{font:600 1.15rem ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums}
+.clockbox small{color:var(--mute);font-size:.75rem}
+.pill{display:inline-flex;align-items:center;gap:8px;font-size:.72rem;font-weight:800;letter-spacing:.14em;padding:5px 12px;border-radius:99px;background:#3fb95018;color:#3fb950;border:1px solid #3fb95055}
+.dot{width:8px;height:8px;border-radius:50%;background:#3fb950;animation:pulse 1.8s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 #3fb95099}70%{box-shadow:0 0 0 8px #3fb95000}100%{box-shadow:0 0 0 0 #3fb95000}}
+#mc.offline .pill{background:#d2992218;color:#d29922;border-color:#d2992255}
+#mc.offline .dot{background:#d29922;animation:none}
+#mc.offline .pl::after{content:" (reconnecting)"}
+body.syncing #sync .ico{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.refresh{height:3px;background:var(--line);border-radius:99px;margin:18px 0;overflow:hidden}
+.refresh i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent2),var(--accent));transition:width 1s linear}
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:12px}
+@media(max-width:1100px){.kpis{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:600px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;position:relative;overflow:hidden}
+.kpi::before{content:"";position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,transparent,var(--accent),transparent);opacity:.5}
+.kpi.bump{animation:bump 1.2s}
+@keyframes bump{0%{box-shadow:0 0 0 0 var(--accent);border-color:var(--accent)}100%{box-shadow:0 0 0 12px transparent}}
+.kl{display:flex;gap:7px;align-items:center;color:var(--mute);font-size:.78rem;font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.kv{display:flex;align-items:baseline;gap:4px;margin:8px 0 2px;flex-wrap:wrap}
+.kv b{font-size:1.9rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+.kv small{color:var(--mute)}
+.mini{flex-basis:100%;height:4px;background:var(--line);border-radius:99px;margin-top:8px;overflow:hidden}
+.mini i{display:block;height:100%;background:var(--accent);transition:width 1s}
+.ks{font-size:.8rem;color:var(--mute)}
+.up{color:#3fb950;font-weight:600}.down{color:#f85149;font-weight:600}
+.dash{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:900px){.dash{grid-template-columns:1fr}.span2,.span3,.rows2{grid-column:auto!important;grid-row:auto!important}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;min-width:0}
+.span2{grid-column:span 2}
+.span3{grid-column:1/-1}
+.rows2{grid-row:span 3;display:flex;flex-direction:column}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.ph h3{font-size:.95rem}
+.ph h3 em{font-style:normal;color:var(--mute);font-weight:400;font-size:.8rem;margin-left:6px}
+.ph>span{font-size:.8rem;color:var(--mute)}
+.ph>span b{color:var(--text)}
+.minipill{display:inline-flex;gap:6px;align-items:center}
+.minipill .dot{width:6px;height:6px}
+.chart svg{width:100%;height:170px;display:block}
+.bars rect{fill:url(#bg2);transition:opacity .2s}
+.bars rect:hover{opacity:.7}
+.bars rect.today{fill:var(--accent)}
+.grid line{stroke:var(--line);stroke-dasharray:3 4}
+.axis{display:flex;justify-content:space-between;font-size:.72rem;color:var(--mute);margin-top:6px}
+.feed{flex:1;overflow-y:auto;max-height:760px;margin:-4px -6px 0;padding-right:4px}
+.fe{display:flex;gap:10px;padding:9px 6px;border-radius:10px;position:relative}
+.fe:not(:last-child)::after{content:"";position:absolute;left:19px;top:38px;bottom:-6px;width:1px;background:var(--line)}
+.fe.new{animation:newin 2.5s}
+.fe.new::before{content:"NEW";position:absolute;right:6px;top:8px;font-size:.6rem;font-weight:800;color:var(--ink);background:var(--accent);padding:1px 6px;border-radius:99px}
+@keyframes newin{from{background:#b6f06a33}}
+.fi{width:28px;height:28px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--bg2);border:1px solid var(--line)}
+.fi .ico{width:14px;height:14px}
+.ft{font-size:.85rem;line-height:1.4;overflow-wrap:anywhere}
+.ft a{color:var(--text);text-decoration:none;border-bottom:1px dotted var(--mute)}
+.ft a:hover{color:var(--accent)}
+.fe small{color:var(--mute);font-size:.74rem}
+.hb{margin-bottom:10px}
+.hl{display:flex;justify-content:space-between;font-size:.82rem;color:var(--mute);margin-bottom:4px}
+.hl b{color:var(--text);font-variant-numeric:tabular-nums}
+.ht{height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+.ht i{display:block;height:100%;border-radius:99px;transition:width 1s}
+.b-open{background:#3fb950}.b-merged{background:#a371f7}.b-bad{background:#f85149}
+.kpair{display:flex;gap:10px;margin-top:14px}
+.kpair div{flex:1;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:10px}
+.kpair b{display:block;font-size:1.25rem;font-variant-numeric:tabular-nums}
+.kpair small{color:var(--mute);font-size:.72rem}
+.tags{margin-top:10px;display:flex;flex-wrap:wrap;gap:4px}
+.tags .lbl{margin:0}
+.relhead{display:flex;align-items:center;gap:8px;color:var(--mute)}
+.relhead .lbl{margin:0;font-size:.85rem;padding:2px 12px}
+.lbl.on{border-color:var(--accent);color:var(--accent)}
+.relhead+.kpair{margin-bottom:14px}
+.citable{width:100%;font-size:.85rem}
+.citable th{width:auto;font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;padding:6px 10px}
+.citable td{padding:10px;vertical-align:middle}
+.dots{display:flex;gap:3px;flex-wrap:wrap}
+.cd{width:12px;height:22px;border-radius:3px;display:block;transition:transform .15s}
+.cd:hover{transform:scaleY(1.2)}
+.cd.ok{background:#3fb950}.cd.bad{background:#f85149}.cd.skip{background:var(--line)}
+.cd.run{background:#d29922;animation:blink 1s infinite alternate}
+@keyframes blink{to{opacity:.35}}
+.mem{display:flex;align-items:center;gap:10px;padding:6px 0;text-decoration:none;color:var(--text)}
+.mem img{width:32px;height:32px;border-radius:50%;border:1px solid var(--line)}
+.mem div{flex:1;font-size:.85rem}
+.mem .ht{height:5px;margin-top:4px}
+.mem span{color:var(--mute);font-size:.8rem;font-variant-numeric:tabular-nums}
+#team .lang{margin-top:16px}
+.explorer{margin-top:12px}
+.explorer .rows{box-shadow:none}
+#toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,30px);opacity:0;pointer-events:none;background:var(--accent);color:var(--ink);font-weight:600;font-size:.88rem;padding:10px 18px;border-radius:99px;box-shadow:0 10px 30px #0006;transition:.35s;z-index:60;max-width:90vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-camera" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></symbol><symbol id="i-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></symbol><symbol id="i-barcode" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5v14M6 5v14M10 5v14M13 5v14M17 5v14M21 5v14"/></symbol><symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></symbol><symbol id="i-type" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></symbol><symbol id="i-compass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M16.2 7.8l-2.1 6.3-6.3 2.1 2.1-6.3z"/></symbol><symbol id="i-bookmark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></symbol><symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="M22 4L12 14l-3-3"/></symbol><symbol id="i-trend" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 6l-9.5 9.5-5-5L1 18"/><path d="M17 6h6v6"/></symbol><symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol><symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol><symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></symbol><symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol><symbol id="i-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8-6.2-3.3-6.2 3.3 1.2-6.8-5-4.9 6.9-1z"/></symbol><symbol id="i-fork" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="3" r="2"/><circle cx="18" cy="3" r="2"/><circle cx="12" cy="21" r="2"/><path d="M6 5v3a4 4 0 0 0 4 4h4a4 4 0 0 0 4-4V5M12 12v7"/></symbol><symbol id="i-branch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="8" r="2"/><path d="M6 7v10M18 10a6 6 0 0 1-6 6H8"/></symbol><symbol id="i-issue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="1"/></symbol><symbol id="i-pr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="19" r="2"/><path d="M6 7v10M18 17V9a3 3 0 0 0-3-3h-3M14 3l-2 3 2 3"/></symbol><symbol id="i-tag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1"/></symbol><symbol id="i-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M10 8l6 4-6 4z"/></symbol><symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></symbol><symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></symbol><symbol id="i-update" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.5 9a9 9 0 0 1 14.9-3.4L23 10M1 14l4.6 4.4A9 9 0 0 0 20.5 15"/></symbol><symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></symbol><symbol id="i-commit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M1 12h7M16 12h7"/></symbol><symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></symbol><symbol id="i-half" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a10 10 0 0 1 0 20z" fill="currentColor"/></symbol><symbol id="i-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/></symbol><symbol id="i-github" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9a3.4 3.4 0 0 0-.9-2.6c3.1-.3 6.4-1.5 6.4-7a5.4 5.4 0 0 0-1.5-3.8 5 5 0 0 0-.1-3.8s-1.2-.4-3.9 1.5a13.4 13.4 0 0 0-7 0C6.3 1.9 5.1 2.3 5.1 2.3a5 5 0 0 0-.1 3.8A5.4 5.4 0 0 0 3.5 9.9c0 5.4 3.3 6.6 6.4 7A3.4 3.4 0 0 0 9 19.5V22"/></symbol><symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol><symbol id="i-pulse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></symbol><symbol id="i-sync" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4v6h-6"/><path d="M20.5 15a9 9 0 1 1-2.1-9.4L23 10"/></symbol></svg>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="logo.svg" alt="">ShelfScout</a>
+    <div class="links">
+      <a href="#activity">Live</a><a href="#screens">Screens</a><a href="#features">Features</a><a href="#how">How it works</a>
+      <a href="#privacy">Privacy</a><a href="#install">Install</a><a href="#changelog">Changelog</a>
+      <a href="#build">Build</a><a href="#credits">Credits</a>
+    </div>
+    <button class="iconbtn" id="theme" aria-label="Toggle theme"></button>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <img class="logo" src="logo.svg" alt="ShelfScout logo">
+    <h1>Point your camera at a bookshelf.<br>Find the books you're hunting for.</h1>
+    <p class="tag">An offline-first Android app that spots the titles on your wishlist in a live camera view, a photo, or by barcode.</p>
+    <div class="cta">
+      <a class="btn primary" id="dl" href="https://github.com/trilokmehta/ShelfScout/releases/latest"><svg class="ico"><use href="#i-download"/></svg> Download APK</a>
+      <a class="btn ghost" href="https://github.com/trilokmehta/ShelfScout"><svg class="ico"><use href="#i-github"/></svg> View on GitHub</a>
+    </div>
+    <p class="ver" id="ver">Android 7.0+ &middot; free &middot; no ads</p>
+    <div class="badges"><span>100% on-device scanning</span><span>No tracking</span><span>Kotlin + Jetpack Compose</span><span>Powered by Erpli</span></div>
+  </div>
+</header>
+
+<section id="activity" class="live">
+  <div class="wrap" id="mc">
+    <div class="mc-head">
+      <div>
+        <div class="eyebrow"><svg class="ico"><use href="#i-pulse"/></svg> Mission control</div>
+        <h2>Project dashboard</h2>
+        <p class="sub">Every branch, pull request, issue, CI run and release, straight from GitHub.</p>
+      </div>
+      <div class="mc-status">
+        <span class="pill"><i class="dot"></i><span class="pl">LIVE</span></span>
+        <div class="clockbox"><span id="clock">--:--:--</span><small id="upd">Connecting&hellip;</small></div>
+        <button class="iconbtn" id="sync" title="Sync now" aria-label="Sync now"><svg class="ico"><use href="#i-sync"/></svg></button>
+      </div>
+    </div>
+    <div class="refresh" title="Time until next sync"><i id="rbar"></i></div>
+    <div class="kpis" id="kpis"></div>
+    <div class="dash">
+      <div class="panel span2"><div class="ph"><h3>Commit activity <em>last 30 days</em></h3><span id="actsum"></span></div><div id="chart" class="chart"></div></div>
+      <div class="panel rows2"><div class="ph"><h3>Live feed</h3><span class="minipill"><i class="dot"></i>streaming</span></div><div class="feed" id="feed"></div></div>
+      <div class="panel"><div class="ph"><h3>Pull request pipeline</h3></div><div id="pipe"></div></div>
+      <div class="panel"><div class="ph"><h3>Issue tracker</h3></div><div id="iss"></div></div>
+      <div class="panel"><div class="ph"><h3>Next release</h3></div><div id="next"></div></div>
+      <div class="panel"><div class="ph"><h3>Team &amp; code</h3></div><div id="team"></div></div>
+      <div class="panel span3"><div class="ph"><h3>CI pipelines</h3><span id="cisum"></span></div><div id="ci"></div></div>
+    </div>
+    <div class="panel explorer">
+      <div class="ph"><h3>Explorer <em>open and closed, everything</em></h3></div>
+      <div class="tabs" id="tabs"></div>
+      <div class="chips" id="chips"></div>
+      <div class="rows" id="rows"><div class="note">Loading from GitHub&hellip;</div></div>
+    </div>
+  </div>
+</section>
+<div id="toast"></div>
+
+<section id="screens">
+  <div class="wrap"><h2>See it in action</h2><p class="lead">Tap any screenshot to enlarge.</p></div>
+  <div class="shots" id="shots"></div>
+</section>
+
+<section class="alt" id="features">
+  <div class="wrap">
+    <h2>Features</h2>
+    <p class="lead">Bookshop shelves are dense and spines are tiny. ShelfScout keeps your list on your phone and does the looking for you.</p>
+    <div class="grid">
+      <div class="card"><div class="ic"><svg class="ico"><use href="#i-camera"/></svg></div><h3>Live scan</h3><p>CameraX analyses the viewfinder continuously and highlights every wishlist book it recognises, with a haptic buzz on a new find.</p></div>
+      <div class="card"><div class="ic"><svg class="ico"><use href="#i-image"/></svg></div><h3>Photo scan</h3><p>Take or pick a photo of a shelf and get every match marked on the image.</p></div>
+      <div class="card"><div class="ic"><svg class="ico"><use href="#i-barcode"/></svg></div><h3>Barcode</h3><p>Reads the ISBN barcode (EAN-13) for the most reliable match.</p></div>
+      <div class="card"><div class="ic"><svg class="ico"><use href="#i-search"/></svg></div><h3>Cover matching</h3><p>ORB feature matching with RANSAC confirms a saved cover appears in frame at any size, angle or rotation.</p></div>
+      <div class="card"><div class="ic"><svg class="ico"><use href="#i-type"/></svg></div><h3>Title &amp; author text</h3><p>On-device OCR reads covers and spines, even sideways, with fuzzy matching that tolerates glare.</p></div>
+      <div class="card"><div class="ic"><svg class="ico"><use href="#i-compass"/></svg></div><h3>Discover</h3><p>Search Open Library by title, author, ISBN or publisher and add books in one tap.</p></div>
+      <div class="card"><div class="ic"><svg class="ico"><use href="#i-bookmark"/></svg></div><h3>Wishlist</h3><p>Filter by Wishlist, Looking, Found or Purchased. Add notes like edition or price.</p></div>
+      <div class="card"><div class="ic"><svg class="ico"><use href="#i-check"/></svg></div><h3>Found books</h3><p>Every strong match is recorded, so you keep a history of what you've spotted.</p></div>
+      <div class="card"><div class="ic"><svg class="ico"><use href="#i-trend"/></svg></div><h3>Trending &amp; suggestions</h3><p>Genre and mood shelves, plus "Suggested for you" based on what you open most.</p></div>
+      <div class="card"><div class="ic"><svg class="ico"><use href="#i-book"/></svg></div><h3>Free books reader</h3><p>Read free books in-app with a light/dark switch.</p></div>
+      <div class="card"><div class="ic"><svg class="ico"><use href="#i-update"/></svg></div><h3>In-app updates</h3><p>Download and install new versions from inside the app, with progress.</p></div>
+      <div class="card"><div class="ic"><svg class="ico"><use href="#i-half"/></svg></div><h3>Light &amp; dark</h3><p>Material 3 design that follows your theme choice.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <h2>How recognition works</h2>
+    <p class="lead">Three recognisers run concurrently. Results merge per book: the most confident method wins and agreement raises the score.</p>
+    <div class="flow-top">Camera frame / photo</div>
+    <div class="flow">
+      <div class="card"><h3>Barcode</h3><p>ML Kit → ISBN match</p></div><div class="arrow"><svg class="ico"><use href="#i-arrow"/></svg></div>
+      <div class="card"><h3>Cover</h3><p>OpenCV ORB + RANSAC → cover match</p></div><div class="arrow"><svg class="ico"><use href="#i-arrow"/></svg></div>
+      <div class="card"><h3>Text</h3><p>ML Kit, 3 orientations → title/author</p></div>
+    </div>
+    <div class="flow-out">Merge per book → confidence → highlight boxes &nbsp;·&nbsp; Strong ≥ 80% &nbsp;·&nbsp; Possible ≥ 55%</div>
+  </div>
+</section>
+
+<section class="alt" id="privacy">
+  <div class="wrap">
+    <h2>Privacy first</h2>
+    <div class="grid">
+      <div class="card"><h3>No accounts, no tracking</h3><p>No backend, analytics, ads or crash reporting.</p></div>
+      <div class="card"><h3>Scans stay on device</h3><p>OCR, barcode and cover matching use bundled models and work offline. Frames and photos are never uploaded.</p></div>
+      <div class="card"><h3>Minimal network</h3><p>Only Open Library searches and the covers of books you choose to add.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="install">
+  <div class="wrap">
+    <h2>Install</h2>
+    <p class="lead">Requires Android 7.0 (API 24) or newer.</p>
+    <ol class="steps">
+      <li><b>Download the APK</b> from the <a id="dl2" href="https://github.com/trilokmehta/ShelfScout/releases/latest">latest release</a>.</li>
+      <li><b>Allow installs</b> from your browser or file manager when Android asks.</li>
+      <li><b>Open ShelfScout</b> and grant the Camera permission on the Scan tab.</li>
+      <li><b>Stay current:</b> the app notifies you of new versions and installs them in-app.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="alt" id="changelog">
+  <div class="wrap">
+    <h2>Changelog</h2>
+    <p class="lead">Loaded live from <a href="https://github.com/trilokmehta/ShelfScout/blob/main/CHANGELOG.md">CHANGELOG.md</a>.</p>
+    <div class="log" id="log">Loading…</div>
+  </div>
+</section>
+
+<section id="build">
+  <div class="wrap">
+    <h2>Build it yourself</h2>
+    <p class="lead">Android Studio, compile/target SDK 36, JDK 17+. A physical device is best for camera scanning.</p>
+    <table>
+      <tr><th>Language / UI</th><td>Kotlin, Jetpack Compose, Material 3</td></tr>
+      <tr><th>Architecture</th><td>MVVM, repositories, lightweight service locator</td></tr>
+      <tr><th>Local data</th><td>Room (SQLite), DataStore</td></tr>
+      <tr><th>Networking</th><td>Retrofit + kotlinx.serialization, Open Library API</td></tr>
+      <tr><th>Camera</th><td>CameraX (preview + image analysis)</td></tr>
+      <tr><th>Recognition</th><td>ML Kit text + barcode (bundled), OpenCV</td></tr>
+      <tr><th>Images / Background</th><td>Coil with app-private cache · WorkManager</td></tr>
+    </table>
+    <pre><button class="copy">Copy</button><code>git clone https://github.com/trilokmehta/ShelfScout.git
+cd ShelfScout
+./gradlew :app:installRelease   # optimised build, best for judging scan speed</code></pre>
+    <p class="lead" style="margin-top:14px">Modules: <code>app/</code> (Compose UI, Room, repositories, Open Library) and <code>recognition/</code> (UI-independent OCR, barcode, cover matching, scoring).</p>
+    <h3 style="margin:28px 0 8px">Roadmap</h3>
+    <ul class="roadmap">
+      <li><svg class="ico"><use href="#i-circle"/></svg>Release signing and code shrinking (R8) with tested keep rules</li>
+      <li><svg class="ico"><use href="#i-circle"/></svg>Local backup and restore</li>
+      <li><svg class="ico"><use href="#i-circle"/></svg>Scanner performance settings</li>
+    </ul>
+  </div>
+</section>
+
+<section class="alt" id="credits">
+  <div class="wrap">
+    <h2>Credits &amp; links</h2>
+    <p class="lead">Special thanks to <a href="https://erpli.com">Erpli.com</a> — powered by Erpli. Book data and covers from <a href="https://openlibrary.org">Open Library</a>; extra descriptions from Google Books; on-device recognition by Google ML Kit.</p>
+    <div class="links-grid">
+      <a class="btn ghost" href="https://github.com/trilokmehta/ShelfScout">Source code</a>
+      <a class="btn ghost" href="https://github.com/trilokmehta/ShelfScout/releases">All releases</a>
+      <a class="btn ghost" href="https://github.com/trilokmehta/ShelfScout/issues/new">Report a bug</a>
+      <a class="btn ghost" href="https://github.com/trilokmehta/ShelfScout/issues">Issues</a>
+    </div>
+  </div>
+</section>
+
+<footer>Built with Kotlin and Jetpack Compose · © ShelfScout contributors</footer>
+
+<div id="lightbox"><img alt=""></div>
+
+<script>
+const REPO='trilokmehta/ShelfScout';
+// theme
+const root=document.documentElement,tb=document.getElementById('theme');
+function setTheme(l){root.classList.toggle('light',l);tb.innerHTML=`<svg class="ico"><use href="#i-${l?'moon':'sun'}"/></svg>`;try{localStorage.theme=l?'light':'dark'}catch(e){}}
+setTheme((()=>{try{return localStorage.theme?localStorage.theme==='light':matchMedia('(prefers-color-scheme: light)').matches}catch(e){return false}})());
+tb.onclick=()=>setTheme(!root.classList.contains('light'));
+// screenshots
+const shots=[['home','Home','Your hunt at a glance'],['scan','Scan','Point at a shelf, matches light up'],['discover','Discover','Search Open Library'],['trending','Trending',"Today's most-opened books"],['trending-shelves','Browse shelves','Genre and mood rows'],['wishlist','Wishlist','Track what you want'],['details','Book details','Ratings, editions, links'],['found','Found books','Everything you spotted'],['settings','Settings','Theme, speed, sensitivity']];
+const lb=document.getElementById('lightbox');
+document.getElementById('shots').innerHTML=shots.map(s=>`<figure><img loading="lazy" src="screenshots/${s[0]}.png" alt="${s[1]}"><figcaption><b>${s[1]}</b>${s[2]}</figcaption></figure>`).join('');
+document.getElementById('shots').onclick=e=>{if(e.target.tagName==='IMG'){lb.firstElementChild.src=e.target.src;lb.classList.add('on')}};
+lb.onclick=()=>lb.classList.remove('on');
+// copy
+document.querySelectorAll('.copy').forEach(b=>b.onclick=()=>{navigator.clipboard.writeText(b.nextElementSibling.textContent);b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1500)});
+// latest release
+fetch(`https://api.github.com/repos/${REPO}/releases/latest`).then(r=>r.ok?r.json():Promise.reject()).then(r=>{
+  const apk=(r.assets||[]).find(a=>/\.apk$/i.test(a.name));
+  if(apk){dl.href=apk.browser_download_url;dl2.href=apk.browser_download_url}
+  ver.textContent=`Latest: ${r.tag_name} · ${new Date(r.published_at).toLocaleDateString()}${apk?' · '+(apk.size/1048576).toFixed(1)+' MB':''} · Android 7.0+`;
+}).catch(()=>{});
+// changelog
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const inl=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');
+async function loadLog(){
+  for(const br of['main','dev']){
+    try{const r=await fetch(`https://raw.githubusercontent.com/${REPO}/${br}/CHANGELOG.md`);if(!r.ok)continue;
+      const lines=(await r.text()).split('\n');let h='',open=false,n=0;
+      for(const l of lines){
+        let m;
+        if(m=l.match(/^## \[(.+?)\](?: - (.+))?/)){if(open)h+='</ul>';open=false;if(n++>=12)break;h+=`<h4>${esc(m[1])} <span class="d">${m[2]||''}</span></h4>`}
+        else if(m=l.match(/^### (.+)/)){if(open)h+='</ul>';open=false;h+=`<h5>${esc(m[1])}</h5>`}
+        else if(m=l.match(/^- (.+)/)&&n){if(!open){h+='<ul>';open=true}h+=`<li>${inl(l.slice(2))}</li>`}
+      }
+      if(open)h+='</ul>';
+      document.getElementById('log').innerHTML=h||'No entries.';return}catch(e){}
+  }
+  document.getElementById('log').innerHTML='Could not load. See <a href="https://github.com/'+REPO+'/blob/main/CHANGELOG.md">CHANGELOG.md</a>.';
+}
+loadLog();
+
+// ===== live GitHub activity =====
+const API=`https://api.github.com/repos/${REPO}`;
+const I=(n,c='')=>`<svg class="ico ${c}"><use href="#i-${n}"/></svg>`;
+async function gh(p){
+  // no-cache => conditional request (ETag); a 304 does not count against GitHub's rate limit
+  const r=await fetch(API+p,{cache:'no-cache'});if(!r.ok)throw new Error(r.status);return r.json();
+}
+const ago=d=>{const s=(Date.now()-new Date(d))/1e3;for(const[u,n]of[['y',31536e3],['mo',2592e3],['d',86400],['h',3600],['m',60]])if(s>=n)return Math.floor(s/n)+u+' ago';return 'just now'};
+const E=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const lbls=a=>(a||[]).slice(0,4).map(l=>`<span class="lbl">${E(l.name)}</span>`).join('');
+const D={};let tab='pulls',filt='all';
+const views={
+ pulls:{icon:'pr',name:'Pull requests',filters:['all','open','closed','merged'],
+  items:()=>D.pulls,st:p=>p.merged_at?'merged':p.state,
+  row:p=>{const st=p.merged_at?'merged':p.state;return {icon:'pr',cls:st==='open'?'s-open':st==='merged'?'s-closed':'s-bad',url:p.html_url,title:p.title,tags:lbls(p.labels),sub:`#${p.number} ${st} &middot; ${E(p.user.login)} &middot; ${E(p.head.ref)} &rarr; ${E(p.base.ref)}`,r:ago(p.merged_at||p.closed_at||p.created_at)}}},
+ issues:{icon:'issue',name:'Issues',filters:['all','open','closed'],
+  items:()=>D.issues,st:i=>i.state,
+  row:i=>({icon:i.state==='open'?'issue':'check',cls:i.state==='open'?'s-open':'s-closed',url:i.html_url,title:i.title,tags:lbls(i.labels),sub:`#${i.number} ${i.state} &middot; ${E(i.user.login)} &middot; ${i.comments} comments`,r:ago(i.closed_at||i.created_at)})},
+ branches:{icon:'branch',name:'Branches',filters:[],
+  items:()=>D.branches,st:()=>'',
+  row:b=>({icon:'branch',cls:'s-open',url:`https://github.com/${REPO}/tree/${encodeURIComponent(b.name)}`,title:b.name,tags:(b.name===D.repo.default_branch?'<span class="lbl">default</span>':'')+(b.protected?'<span class="lbl">protected</span>':''),sub:`<code>${b.commit.sha.slice(0,7)}</code>`,r:''})},
+ runs:{icon:'play',name:'CI runs',filters:['all','success','failure','in progress'],
+  items:()=>D.runs,st:r=>r.status!=='completed'?'in progress':(r.conclusion==='success'?'success':r.conclusion==='failure'?'failure':'other'),
+  row:r=>{const st=r.status!=='completed'?'in progress':r.conclusion;return {icon:'play',cls:st==='success'?'s-open':st==='failure'?'s-bad':st==='in progress'?'s-warn':'s-mute',url:r.html_url,title:r.display_title||r.name,tags:`<span class="lbl">${E(st)}</span>`,sub:`${E(r.name)} &middot; ${E(r.head_branch)} &middot; ${E(r.event)} &middot; ${E(r.actor?.login||'')}`,r:ago(r.created_at)}}},
+ releases:{icon:'tag',name:'Releases',filters:[],
+  items:()=>D.releases,st:()=>'',
+  row:r=>{const a=(r.assets||[]).find(x=>/\.apk$/i.test(x.name));return {icon:'tag',cls:'s-open',url:a?a.browser_download_url:r.html_url,title:r.name||r.tag_name,tags:(r.prerelease?'<span class="lbl">pre-release</span>':'')+(a?`<span class="lbl">APK ${(a.size/1048576).toFixed(1)} MB &middot; ${a.download_count} downloads</span>`:''),sub:E(r.tag_name),r:ago(r.published_at)}}},
+ commits:{icon:'commit',name:'Commits',filters:[],
+  items:()=>D.commits,st:()=>'',
+  row:c=>({icon:'commit',cls:'s-mute',url:c.html_url,title:c.commit.message.split('\n')[0],tags:'',sub:`<code>${c.sha.slice(0,7)}</code> &middot; ${E(c.commit.author.name)}`,r:ago(c.commit.author.date)})},
+ people:{icon:'users',name:'Contributors',filters:[],items:()=>D.people,st:()=>'',row:null}
+};
+const LIM={};
+function renderTabs(){
+  document.getElementById('tabs').innerHTML=Object.entries(views).map(([k,v])=>`<button class="tab ${k===tab?'on':''}" data-t="${k}">${I(v.icon)}${v.name}<em>${D[k]?D[k].length:''}</em></button>`).join('');
+}
+function renderRows(){
+  const v=views[tab],all=v.items()||[];
+  document.getElementById('chips').innerHTML=v.filters.map(f=>{const n=f==='all'?all.length:all.filter(x=>v.st(x)===f).length;return `<button class="chip ${f===filt?'on':''}" data-f="${f}">${f} (${n})</button>`}).join('');
+  const box=document.getElementById('rows');
+  if(tab==='people'){box.innerHTML=all.length?`<div class="avs">${all.map(u=>`<a href="${u.html_url}" title="${E(u.login)} &middot; ${u.contributions} commits"><img loading="lazy" src="${u.avatar_url}&s=88" alt="${E(u.login)}"></a>`).join('')}</div>`:'<div class="note">None.</div>';return}
+  const list=filt==='all'?all:all.filter(x=>v.st(x)===filt),lim=LIM[tab]||25;
+  box.innerHTML=list.length?list.slice(0,lim).map(x=>{const o=v.row(x);return `<div class="row">${I(o.icon,o.cls)}<div><a class="t" href="${o.url}">${E(o.title)}</a>${o.tags}<small>${o.sub}</small></div><div class="r">${o.r}</div></div>`}).join('')+(list.length>lim?`<button class="more">Show more (${list.length-lim} left)</button>`:''):'<div class="note">Nothing here.</div>';
+}
+// ----- dashboard -----
+const DAY=864e5,now=()=>Date.now(),age=d=>(now()-new Date(d))/DAY;
+const fmtAge=d=>{const x=age(d);return x<1?Math.max(1,Math.round(x*24))+'h':Math.round(x)+'d'};
+const pct=(a,b)=>b?Math.round(100*a/b):0;
+let seen=null; // ids of feed items shown on the previous refresh
+function countTo(el,v){
+  const to=+v;if(isNaN(to)){el.textContent=v;return}
+  const from=+el.dataset.v||0;el.dataset.v=to;if(from===to){el.textContent=to;return}
+  if(seen)el.closest('.kpi')?.classList.add('bump');
+  const t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/700);el.textContent=Math.round(from+(to-from)*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)})(t0);
+  setTimeout(()=>{if(+el.dataset.v===to)el.textContent=to},900); // background tabs pause animation frames
+}
+function ciStats(){
+  const runs=(D.runs||[]).filter(r=>r.status==='completed'&&!['skipped','cancelled'].includes(r.conclusion));
+  return {runs,rate:pct(runs.filter(r=>r.conclusion==='success').length,runs.length),running:(D.runs||[]).filter(r=>r.status!=='completed').length};
+}
+function renderKPIs(){
+  const pr=D.pulls||[],is=D.issues||[],cm=D.commits||[],rel=(D.releases||[])[0],ci=ciStats();
+  const openPR=pr.filter(p=>p.state==='open'),openIs=is.filter(i=>i.state==='open');
+  const c7=cm.filter(c=>age(c.commit.author.date)<7).length,p7=cm.filter(c=>{const a=age(c.commit.author.date);return a>=7&&a<14}).length;
+  const issRate=pct(is.length-openIs.length,is.length||1)||100,prRate=pr.length?pct(pr.filter(p=>p.merged_at).length,pr.filter(p=>p.state==='closed').length||1):100;
+  const health=Math.round((ci.runs.length?ci.rate:100)*.5+issRate*.25+prRate*.25);
+  const hl=health>=80?['Healthy','s-open']:health>=60?['Needs attention','s-warn']:['At risk','s-bad'];
+  const delta=c7-p7,dl=delta>0?`<span class="up">&#9650; ${delta}</span>`:delta<0?`<span class="down">&#9660; ${-delta}</span>`:'<span>no change</span>';
+  const oldest=openIs.reduce((m,i)=>Math.max(m,age(i.created_at)),0);
+  const avgPR=openPR.length?Math.round(openPR.reduce((s,p)=>s+age(p.created_at),0)/openPR.length):0;
+  const dls=(D.releases||[]).reduce((s,r)=>s+(r.assets||[]).reduce((a,x)=>a+x.download_count,0),0);
+  const k=[
+    {id:'health',icon:'shield',label:'Project health',val:health,unit:'/100',sub:`<b class="${hl[1]}">${hl[0]}</b>`,ring:health},
+    {id:'ci',icon:'play',label:'CI pass rate',val:ci.rate,unit:'%',sub:ci.running?`<b class="s-warn">${ci.running} running now</b>`:`last ${ci.runs.length} runs`,ring:ci.rate},
+    {id:'c7',icon:'commit',label:'Commits, 7 days',val:c7,sub:`${dl} vs prior week`},
+    {id:'pr',icon:'pr',label:'Open pull requests',val:openPR.length,sub:openPR.length?`avg age ${avgPR}d`:'queue is clear'},
+    {id:'is',icon:'issue',label:'Open issues',val:openIs.length,sub:openIs.length?`oldest ${Math.round(oldest)}d`:'nothing open'},
+    {id:'rel',icon:'tag',label:'Latest release',val:rel?rel.tag_name:'none',sub:rel?`${fmtAge(rel.published_at)} ago &middot; ${dls} downloads`:'not released yet'}
+  ];
+  const box=document.getElementById('kpis');
+  if(!box.children.length)box.innerHTML=k.map(x=>`<div class="kpi" id="k-${x.id}"><div class="kl">${I(x.icon)}${x.label}</div><div class="kv"><b></b><small>${x.unit||''}</small>${x.ring!=null?'<div class="mini"><i></i></div>':''}</div><div class="ks"></div></div>`).join('');
+  k.forEach(x=>{const el=document.getElementById('k-'+x.id);el.classList.remove('bump');void el.offsetWidth;countTo(el.querySelector('b'),x.val);el.querySelector('.ks').innerHTML=x.sub;if(x.ring!=null)el.querySelector('.mini i').style.width=x.ring+'%'});
+}
+function renderChart(){
+  const days=30,b=Array(days).fill(0),cm=D.commits||[];
+  cm.forEach(c=>{const d=Math.floor(age(new Date(c.commit.author.date).toDateString()));if(d>=0&&d<days)b[days-1-d]++});
+  const max=Math.max(1,...b),W=600,H=150,bw=W/days;
+  const lab=i=>new Date(now()-(days-1-i)*DAY).toLocaleDateString(undefined,{month:'short',day:'numeric'});
+  let bars='';b.forEach((v,i)=>{const h=v?Math.max(4,(H-20)*v/max):2;bars+=`<rect x="${i*bw+2}" y="${H-h}" width="${bw-4}" height="${h}" rx="3" class="${i===days-1?'today':''}"><title>${lab(i)}: ${v} commit${v===1?'':'s'}</title></rect>`});
+  const grid=[.25,.5,.75,1].map(f=>`<line x1="0" x2="${W}" y1="${H-(H-20)*f}" y2="${H-(H-20)*f}"/>`).join('');
+  document.getElementById('chart').innerHTML=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" class="bars"><defs><linearGradient id="bg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)"/><stop offset="1" stop-color="var(--accent2)" stop-opacity=".5"/></linearGradient></defs><g class="grid">${grid}</g>${bars}</svg><div class="axis"><span>${lab(0)}</span><span>${lab(14)}</span><span>Today</span></div>`;
+  const tot=b.reduce((a,c)=>a+c,0),active=b.filter(Boolean).length;
+  document.getElementById('actsum').innerHTML=`<b>${tot}</b> commits &middot; <b>${active}</b>/30 active days &middot; peak <b>${max}</b>/day`;
+}
+function feedItems(){
+  const ev=[];
+  (D.commits||[]).slice(0,20).forEach(c=>ev.push({id:'c'+c.sha,icon:'commit',cls:'s-mute',t:c.commit.author.date,h:`<b>${E(c.commit.author.name)}</b> pushed <a href="${c.html_url}">${E(c.commit.message.split('\n')[0])}</a>`}));
+  (D.pulls||[]).forEach(p=>{
+    ev.push({id:'po'+p.id,icon:'pr',cls:'s-open',t:p.created_at,h:`<b>${E(p.user.login)}</b> opened PR <a href="${p.html_url}">#${p.number} ${E(p.title)}</a>`});
+    if(p.merged_at)ev.push({id:'pm'+p.id,icon:'pr',cls:'s-closed',t:p.merged_at,h:`PR <a href="${p.html_url}">#${p.number}</a> merged into <b>${E(p.base.ref)}</b>`});
+    else if(p.closed_at)ev.push({id:'pc'+p.id,icon:'pr',cls:'s-bad',t:p.closed_at,h:`PR <a href="${p.html_url}">#${p.number}</a> closed without merge`});
+  });
+  (D.issues||[]).forEach(i=>{
+    ev.push({id:'io'+i.id,icon:'issue',cls:'s-open',t:i.created_at,h:`<b>${E(i.user.login)}</b> opened issue <a href="${i.html_url}">#${i.number} ${E(i.title)}</a>`});
+    if(i.closed_at)ev.push({id:'ic'+i.id,icon:'check',cls:'s-closed',t:i.closed_at,h:`Issue <a href="${i.html_url}">#${i.number}</a> closed`});
+  });
+  (D.runs||[]).slice(0,20).forEach(r=>{const st=r.status!=='completed'?'running':r.conclusion;ev.push({id:'r'+r.id+st,icon:'play',cls:st==='success'?'s-open':st==='running'?'s-warn':st==='failure'?'s-bad':'s-mute',t:r.updated_at||r.created_at,h:`<b>${E(r.name)}</b> ${st==='running'?'is running':st} on <b>${E(r.head_branch)}</b> <a href="${r.html_url}">view run</a>`})});
+  (D.releases||[]).forEach(r=>ev.push({id:'rl'+r.id,icon:'tag',cls:'s-open',t:r.published_at,h:`Release <a href="${r.html_url}"><b>${E(r.tag_name)}</b></a> published`}));
+  return ev.filter(e=>e.t).sort((a,b)=>new Date(b.t)-new Date(a.t)).slice(0,25);
+}
+function renderFeed(){
+  const ev=feedItems(),prev=seen;seen=new Set(ev.map(e=>e.id));
+  const fresh=prev?ev.filter(e=>!prev.has(e.id)):[];
+  document.getElementById('feed').innerHTML=ev.map(e=>`<div class="fe ${prev&&!prev.has(e.id)?'new':''}"><span class="fi ${e.cls}">${I(e.icon)}</span><div><div class="ft">${e.h}</div><small>${ago(e.t)}</small></div></div>`).join('')||'<div class="note">No activity yet.</div>';
+  if(fresh.length)toast(`${fresh.length} new update${fresh.length>1?'s':''}: ${fresh[0].h.replace(/<[^>]+>/g,'')}`);
+}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),6000)}
+function bar(label,v,tot,cls){return `<div class="hb"><div class="hl"><span>${label}</span><b>${v}</b></div><div class="ht"><i class="${cls}" style="width:${pct(v,tot||1)}%"></i></div></div>`}
+function renderPipe(){
+  const pr=D.pulls||[],o=pr.filter(p=>p.state==='open'),m=pr.filter(p=>p.merged_at),c=pr.filter(p=>p.state==='closed'&&!p.merged_at),t=pr.length;
+  const lead=m.length?(m.reduce((s,p)=>s+(new Date(p.merged_at)-new Date(p.created_at)),0)/m.length/36e5):0;
+  document.getElementById('pipe').innerHTML=bar('Open',o.length,t,'b-open')+bar('Merged',m.length,t,'b-merged')+bar('Closed unmerged',c.length,t,'b-bad')+
+   `<div class="kpair"><div><b>${pct(m.length,(m.length+c.length)||1)}%</b><small>merge rate</small></div><div><b>${lead<48?Math.round(lead)+'h':Math.round(lead/24)+'d'}</b><small>avg time to merge</small></div></div>`;
+}
+function renderIssues(){
+  const is=D.issues||[],o=is.filter(i=>i.state==='open'),c=is.length-o.length;
+  const clos=is.filter(i=>i.closed_at),ttc=clos.length?clos.reduce((s,i)=>s+(new Date(i.closed_at)-new Date(i.created_at)),0)/clos.length/DAY:0;
+  const lab={};is.forEach(i=>i.labels.forEach(l=>lab[l.name]=(lab[l.name]||0)+1));
+  const top=Object.entries(lab).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([n,v])=>`<span class="lbl">${E(n)} ${v}</span>`).join('');
+  document.getElementById('iss').innerHTML=bar('Open',o.length,is.length,'b-open')+bar('Closed',c,is.length,'b-merged')+
+   `<div class="kpair"><div><b>${pct(c,is.length||1)}%</b><small>closure rate</small></div><div><b>${ttc<1?Math.round(ttc*24)+'h':Math.round(ttc)+'d'}</b><small>avg time to close</small></div></div>${top?`<div class="tags">${top}</div>`:''}`;
+}
+function renderNext(){
+  const rel=(D.releases||[])[0],since=rel?new Date(rel.published_at):new Date(0);
+  const cm=(D.commits||[]).filter(c=>new Date(c.commit.author.date)>since).length;
+  const pm=(D.pulls||[]).filter(p=>p.merged_at&&new Date(p.merged_at)>since).length;
+  const u=D.unreleased||{},tot=Object.values(u).reduce((a,b)=>a+b,0);
+  const rows=Object.entries(u).map(([k,v])=>bar(k,v,tot,k==='Fixed'?'b-bad':k==='Added'?'b-open':'b-merged')).join('');
+  document.getElementById('next').innerHTML=`<div class="relhead"><span class="lbl">${rel?E(rel.tag_name):'v0'}</span>${I('arrow')}<span class="lbl on">next</span></div>
+   <div class="kpair"><div><b>${tot}</b><small>changelog entries waiting</small></div><div><b>${cm}</b><small>commits since release</small></div><div><b>${pm}</b><small>PRs merged since</small></div></div>${rows||'<div class="note">No unreleased entries.</div>'}`;
+}
+function renderCI(){
+  const runs=D.runs||[],by={},ci=ciStats();
+  runs.forEach(r=>(by[r.name]??=[]).push(r));
+  const dur=r=>r.run_started_at&&r.updated_at?(new Date(r.updated_at)-new Date(r.run_started_at))/6e4:0;
+  document.getElementById('cisum').innerHTML=`<b>${ci.rate}%</b> passing &middot; <b>${runs.length}</b> recent runs${ci.running?` &middot; <b class="s-warn">${ci.running} running</b>`:''}`;
+  document.getElementById('ci').innerHTML=Object.keys(by).length?`<table class="citable"><tr><th>Workflow</th><th>Last 20 runs (oldest &rarr; newest)</th><th>Pass</th><th>Avg time</th><th>Last</th></tr>`+Object.entries(by).map(([n,a])=>{
+    const done=a.filter(r=>r.status==='completed'&&!['skipped','cancelled'].includes(r.conclusion)),p=pct(done.filter(r=>r.conclusion==='success').length,done.length);
+    const d=done.map(dur).filter(Boolean),avg=d.length?d.reduce((x,y)=>x+y,0)/d.length:0;
+    const dots=a.slice(0,20).reverse().map(r=>{const st=r.status!=='completed'?'run':r.conclusion==='success'?'ok':r.conclusion==='failure'?'bad':'skip';return `<a href="${r.html_url}" class="cd ${st}" title="${E(r.display_title||'')} &middot; ${E(r.head_branch)} &middot; ${st==='run'?'running':E(r.conclusion)} &middot; ${ago(r.created_at)}"></a>`}).join('');
+    return `<tr><td><b>${E(n)}</b></td><td><div class="dots">${dots}</div></td><td class="${p>=80?'s-open':p>=50?'s-warn':'s-bad'}"><b>${done.length?p+'%':'&ndash;'}</b></td><td>${avg?avg.toFixed(1)+'m':'&ndash;'}</td><td>${ago(a[0].created_at)}</td></tr>`}).join('')+'</table>':'<div class="note">No CI runs yet.</div>';
+}
+function renderTeam(){
+  const ppl=D.people||[],max=Math.max(1,...ppl.map(p=>p.contributions));
+  document.getElementById('team').innerHTML=ppl.slice(0,6).map(p=>`<a class="mem" href="${p.html_url}"><img loading="lazy" src="${p.avatar_url}&s=64" alt=""><div><b>${E(p.login)}</b><div class="ht"><i class="b-merged" style="width:${pct(p.contributions,max)}%"></i></div></div><span>${p.contributions}</span></a>`).join('')+
+   `<div class="lang" id="lang"></div><div class="langkey" id="langkey"></div>`;
+  if(D.langs)renderLang(D.langs);
+}
+function renderLang(l){
+  const el=document.getElementById('lang');if(!el)return;
+  const tot=Object.values(l).reduce((a,b)=>a+b,0)||1,col=['#7f52ff','#3ddc84','#4285f4','#f1e05a','#e34c26','#b07219','#8b949e'];
+  const e=Object.entries(l);
+  el.innerHTML=e.map(([k,v],i)=>`<i title="${E(k)}" style="width:${100*v/tot}%;background:${col[i%col.length]}"></i>`).join('');
+  document.getElementById('langkey').innerHTML=e.map(([k,v],i)=>`<span><i style="background:${col[i%col.length]}"></i>${E(k)} ${(100*v/tot).toFixed(1)}%</span>`).join('');
+}
+async function loadUnreleased(){
+  for(const br of['dev','main']){try{const r=await fetch(`https://raw.githubusercontent.com/${REPO}/${br}/CHANGELOG.md`,{cache:'no-cache'});if(!r.ok)continue;
+    const t=await r.text(),m=t.split(/^## \[Unreleased\]/m)[1];if(m==null)return {};
+    const body=m.split(/^## /m)[0],out={};let cur='Other';
+    body.split('\n').forEach(l=>{const h=l.match(/^### (.+)/);if(h)cur=h[1].trim();else if(/^- /.test(l))out[cur]=(out[cur]||0)+1});return out}catch(e){}}
+  return {};
+}
+let last=0,busy=false;
+async function loadActivity(){
+  if(busy)return;busy=true;document.body.classList.add('syncing');
+  const box=document.getElementById('rows');
+  try{
+    D.repo=await gh('');
+    const jobs={pulls:'/pulls?state=all&per_page=100',issues:'/issues?state=all&per_page=100',branches:'/branches?per_page=100',runs:'/actions/runs?per_page=100',releases:'/releases?per_page=100',commits:'/commits?per_page=100',people:'/contributors?per_page=30',langs:'/languages'};
+    await Promise.all([...Object.entries(jobs).map(async([k,p])=>{try{let d=await gh(p);if(k==='runs')d=d.workflow_runs;if(k==='issues')d=d.filter(i=>!i.pull_request);D[k]=d}catch(e){D[k]=D[k]||(k==='langs'?{}:[])}}),loadUnreleased().then(u=>D.unreleased=u)]);
+    renderKPIs();renderChart();renderFeed();renderPipe();renderIssues();renderNext();renderCI();renderTeam();renderTabs();renderRows();
+    last=now();document.getElementById('mc').classList.remove('offline');
+  }catch(e){
+    document.getElementById('mc').classList.add('offline');
+    if(!D.repo)box.innerHTML=`<div class="note">Could not reach GitHub (rate-limited or offline). Retrying every minute. <a href="https://github.com/${REPO}">Open the repository</a>.</div>`;
+  }finally{busy=false;document.body.classList.remove('syncing')}
+}
+document.getElementById('tabs').onclick=e=>{const b=e.target.closest('.tab');if(!b)return;tab=b.dataset.t;filt='all';renderTabs();renderRows()};
+document.getElementById('chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;filt=b.dataset.f;renderRows()};
+document.getElementById('rows').onclick=e=>{if(e.target.classList.contains('more')){LIM[tab]=(LIM[tab]||25)+50;renderRows()}};
+document.getElementById('sync').onclick=()=>loadActivity();
+const PERIOD=60000;
+loadActivity();
+setInterval(()=>{if(!document.hidden)loadActivity()},PERIOD);
+setInterval(()=>{
+  if(!last)return;const s=Math.round((now()-last)/1000);
+  document.getElementById('upd').textContent=`Synced ${s}s ago`;
+  document.getElementById('rbar').style.width=Math.min(100,100*(now()-last)/PERIOD)+'%';
+  document.getElementById('clock').textContent=new Date().toLocaleTimeString();
+},1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&now()-last>PERIOD)loadActivity()});
+</script>
+</body>
+</html>
