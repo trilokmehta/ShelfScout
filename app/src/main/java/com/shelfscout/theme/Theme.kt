@@ -56,7 +56,7 @@ fun AppTheme(
     val animate = !animationsDisabled(LocalContext.current) && (musicActive || wasMusic)
     SideEffect { wasMusic = musicActive }
 
-    SystemBarIcons(musicActive = musicActive, darkTheme = darkTheme)
+    SystemBarIcons(darkTheme = darkTheme)
 
     MaterialTheme(
         colorScheme = animatedColorScheme(target, animate),
@@ -114,17 +114,16 @@ private fun animatedColorScheme(target: ColorScheme, animate: Boolean): ColorSch
 }
 
 /**
- * Status and navigation bar icons follow the Music theme (dark icons on the white light theme).
- * Outside Music the icons follow the system theme, as edge-to-edge does by default.
+ * Status and navigation bar icons follow the app's own theme setting (Settings > Theme), not only the
+ * system theme: dark theme gives light icons, light theme gives dark icons.
  */
 @Composable
-private fun SystemBarIcons(musicActive: Boolean, darkTheme: Boolean) {
+private fun SystemBarIcons(darkTheme: Boolean) {
     val view = LocalView.current
-    val systemDark = isSystemInDarkTheme()
     SideEffect {
         val activity = view.context.unwrapActivity() ?: return@SideEffect
         val controller = WindowCompat.getInsetsController(activity.window, view)
-        val lightIcons = if (musicActive) !darkTheme else !systemDark
+        val lightIcons = !darkTheme
         controller.isAppearanceLightStatusBars = lightIcons
         controller.isAppearanceLightNavigationBars = lightIcons
     }

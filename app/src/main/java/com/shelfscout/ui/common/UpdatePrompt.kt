@@ -39,6 +39,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.shelfscout.data.update.UpdateChecker
 import com.shelfscout.data.update.UpdateInfo
 import com.shelfscout.data.update.UpdateInstaller
+import com.shelfscout.data.update.UpdateNotifier
 import java.io.File
 import kotlinx.coroutines.launch
 
@@ -86,20 +87,28 @@ fun UpdatePrompt() {
         progress = 0f
         scope.launch {
             runCatching {
-                UpdateInstaller.download(ctx, apkUrl, info.version) { progress = it }
+                UpdateInstaller.download(ctx, apkUrl, info.version) {
+                    progress = it
+                    UpdateNotifier.showProgress(ctx, info.version, it)
+                }
             }.onSuccess {
                 apk = it
                 phase = Phase.Ready
+                UpdateNotifier.showReady(ctx, info.version)
             }.onFailure {
                 errorText = it.message
                 phase = Phase.DownloadFailed
+                UpdateNotifier.cancel(ctx)
             }
         }
     }
 
     fun install(file: File) {
         runCatching { UpdateInstaller.install(ctx, file) }
-            .onSuccess { dismissed = true }
+            .onSuccess {
+                UpdateNotifier.cancel(ctx)
+                dismissed = true
+            }
             .onFailure {
                 errorText = it.message
                 phase = Phase.InstallFailed
@@ -133,26 +142,40 @@ fun UpdatePrompt() {
             // Stays open until the download finishes so the file is not left half-written.
             onDismissRequest = {},
             icon = { UpdateBadge() },
-            title = { Text("Downloading v${info.version}", fontWeight = FontWeight.Bold) },
+            title = { Text("Downloading update", fontWeight = FontWeight.Bold) },
             text = {
-                Column {
+                Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+                    Text(
+                        "v${info.version}",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(Modifier.height(16.dp))
+                    Text(
+                        if (progress <= 0f) "…" else "${(progress * 100).toInt()}%",
+                        style = MaterialTheme.typography.displaySmall,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Spacer(Modifier.height(16.dp))
                     if (progress <= 0f) {
                         LinearProgressIndicator(Modifier.fillMaxWidth())
                     } else {
                         LinearProgressIndicator(progress = progress, modifier = Modifier.fillMaxWidth())
-                        Spacer(Modifier.height(8.dp))
+                    }
+                    Spacer(Modifier.height(16.dp))
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = MaterialTheme.colorScheme.surfaceVariant,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
                         Text(
-                            "${(progress * 100).toInt()}%",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            "Keep the app open. You can keep using the phone; a notification shows progress.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(12.dp)
                         )
                     }
-                    Spacer(Modifier.height(12.dp))
-                    Text(
-                        "Keep the app open while the update downloads.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
                 }
             },
             confirmButton = {}
