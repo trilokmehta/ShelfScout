@@ -9,6 +9,9 @@ Every PR into `dev` adds one line under **Unreleased**. At release time, **Unrel
 
 ## [0.8.3] - 2026-12-17
 
+### Added
+- Settings has a "Check for updates" button that shows whether a newer version is out, or says why the check failed
+
 ### Changed
 - Project site data deploy no longer fails on merged PRs; a push to dev refreshes it instead (#57)
 - Project site shows scrollbars on the screenshot strip and phone tabs (#55)
