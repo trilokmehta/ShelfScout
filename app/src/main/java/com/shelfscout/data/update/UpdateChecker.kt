@@ -62,8 +62,11 @@ object UpdateChecker {
             try {
                 if (conn.responseCode != 200) return@runCatching CheckResult.Failed
                 val body = conn.inputStream.bufferedReader().use { it.readText() }
-                if (runCatching { json.decodeFromString<GitHubRelease>(body) }.isFailure) return@runCatching CheckResult.Failed
-                parse(body, currentVersion)?.let { CheckResult.Available(it) } ?: CheckResult.UpToDate
+                val release = runCatching { json.decodeFromString<GitHubRelease>(body) }.getOrNull()
+                    ?: return@runCatching CheckResult.Failed
+                if (!isNewerRelease(release, currentVersion)) return@runCatching CheckResult.UpToDate
+                // A newer release we cannot download is a failed check, not "up to date".
+                toInfo(release)?.let { CheckResult.Available(it) } ?: CheckResult.Failed
             } finally {
                 conn.disconnect()
             }
@@ -72,7 +75,14 @@ object UpdateChecker {
 
     internal fun parse(body: String, currentVersion: String): UpdateInfo? {
         val release = runCatching { json.decodeFromString<GitHubRelease>(body) }.getOrNull() ?: return null
-        if (release.draft || release.prerelease || !isNewer(release.tagName, currentVersion)) return null
+        if (!isNewerRelease(release, currentVersion)) return null
+        return toInfo(release)
+    }
+
+    private fun isNewerRelease(release: GitHubRelease, currentVersion: String): Boolean =
+        !release.draft && !release.prerelease && isNewer(release.tagName, currentVersion)
+
+    private fun toInfo(release: GitHubRelease): UpdateInfo? {
         val apk = release.assets.firstOrNull { it.name.endsWith(".apk", ignoreCase = true) }?.url
         val download = apk?.takeIf { it.startsWith("https://") } ?: release.htmlUrl.takeIf { it.startsWith("https://") } ?: return null
         return UpdateInfo(release.tagName.removePrefix("v"), release.body.orEmpty().trim(), download, apk?.takeIf { it.startsWith("https://") })

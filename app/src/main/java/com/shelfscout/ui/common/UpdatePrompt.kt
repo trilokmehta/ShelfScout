@@ -70,14 +70,27 @@ fun UpdatePrompt() {
         onPauseOrDispose {}
     }
 
+    fun present(info: UpdateInfo) {
+        update = info
+        dismissed = false
+        phase = Phase.Available
+    }
+
+    // A request that arrives mid-download waits here and is shown once the download ends.
+    var pending by remember { mutableStateOf<UpdateInfo?>(null) }
+
     // Collect before the launch check starts, so its result is never missed.
     LaunchedEffect(Unit) {
         UpdateRequests.requests.collect { info ->
-            if (phase != Phase.Downloading) {
-                update = info
-                dismissed = false
-                phase = Phase.Available
-            }
+            if (phase == Phase.Downloading) pending = info else present(info)
+        }
+    }
+
+    LaunchedEffect(phase) {
+        val waiting = pending
+        if (phase != Phase.Downloading && waiting != null) {
+            pending = null
+            present(waiting)
         }
     }
 
