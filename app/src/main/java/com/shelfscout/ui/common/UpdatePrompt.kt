@@ -40,6 +40,7 @@ import com.shelfscout.data.update.UpdateChecker
 import com.shelfscout.data.update.UpdateInfo
 import com.shelfscout.data.update.UpdateInstaller
 import com.shelfscout.data.update.UpdateNotifier
+import com.shelfscout.data.update.UpdateRequests
 import java.io.File
 import kotlinx.coroutines.launch
 
@@ -69,10 +70,21 @@ fun UpdatePrompt() {
         onPauseOrDispose {}
     }
 
+    // Collect before the launch check starts, so its result is never missed.
+    LaunchedEffect(Unit) {
+        UpdateRequests.requests.collect { info ->
+            if (phase != Phase.Downloading) {
+                update = info
+                dismissed = false
+                phase = Phase.Available
+            }
+        }
+    }
+
     LaunchedEffect(Unit) {
         val current = runCatching { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName }.getOrNull()
         currentVersion = current
-        if (!current.isNullOrBlank()) update = UpdateChecker.check(current)
+        if (!current.isNullOrBlank()) UpdateChecker.check(current)?.let { UpdateRequests.show(it) }
     }
 
     val info = update

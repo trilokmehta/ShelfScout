@@ -5,6 +5,10 @@ import com.shelfscout.data.local.pref.AppSettings
 import com.shelfscout.data.local.pref.ScanSpeed
 import com.shelfscout.data.local.pref.Sensitivity
 import com.shelfscout.data.local.pref.ThemeMode
+import com.shelfscout.data.update.CheckResult
+import com.shelfscout.data.update.UpdateChecker
+import com.shelfscout.data.update.UpdateInfo
+import com.shelfscout.data.update.UpdateRequests
 import com.shelfscout.di.ServiceLocator
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -41,4 +45,33 @@ class SettingsViewModel : ViewModel() {
         cache.clearAllCovers()
         _cacheInfo.value = read()
     }
+
+    private val _updateState = MutableStateFlow<UpdateCheckState>(UpdateCheckState.Idle)
+    val updateState: StateFlow<UpdateCheckState> = _updateState.asStateFlow()
+
+    /** Checks GitHub now. A newer release opens the same update dialog the launch check uses. */
+    fun checkForUpdates(currentVersion: String) {
+        if (_updateState.value == UpdateCheckState.Checking) return
+        _updateState.value = UpdateCheckState.Checking
+        ServiceLocator.appScope.launch {
+            _updateState.value = when (val result = UpdateChecker.status(currentVersion)) {
+                is CheckResult.Available -> {
+                    UpdateRequests.show(result.info)
+                    UpdateCheckState.Available(result.info.version, result.info)
+                }
+                CheckResult.UpToDate -> UpdateCheckState.UpToDate
+                CheckResult.Failed -> UpdateCheckState.Failed
+            }
+        }
+    }
+
+    fun showAvailableUpdate(info: UpdateInfo) = UpdateRequests.show(info)
+}
+
+sealed interface UpdateCheckState {
+    data object Idle : UpdateCheckState
+    data object Checking : UpdateCheckState
+    data object UpToDate : UpdateCheckState
+    data object Failed : UpdateCheckState
+    data class Available(val version: String, val info: UpdateInfo) : UpdateCheckState
 }

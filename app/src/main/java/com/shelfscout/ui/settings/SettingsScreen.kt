@@ -30,6 +30,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -48,7 +49,9 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
     val viewModel = viewModel<SettingsViewModel>()
     val cacheInfo by viewModel.cacheInfo.collectAsStateWithLifecycle()
     val settings by viewModel.settings.collectAsStateWithLifecycle()
+    val updateState by viewModel.updateState.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val version = remember { runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull() ?: "" }
 
     Column(modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         ScreenHeader("Settings")
@@ -86,10 +89,26 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
             "About & privacy",
             "ShelfScout works offline. Your wishlist, scans and photos never leave your device. The only network use is searching Open Library and Google Books (for book details) and downloading cover images for books you add."
         ) {}
-        run {
-            val ctx = LocalContext.current
-            val version = remember { runCatching { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName }.getOrNull() ?: "" }
-            SettingsCard("Version", "ShelfScout v$version") {}
+        SettingsCard("Version & updates", "ShelfScout v$version") {
+            Column(Modifier.fillMaxWidth()) {
+                when (val state = updateState) {
+                    UpdateCheckState.Idle -> Unit
+                    UpdateCheckState.Checking -> UpdateStatusText("Checking for updates…")
+                    UpdateCheckState.UpToDate -> UpdateStatusText("You have the latest version.")
+                    UpdateCheckState.Failed -> UpdateStatusText("Couldn't check for updates. Check your connection and try again.", error = true)
+                    is UpdateCheckState.Available -> UpdateStatusText("Version ${state.version} is available.")
+                }
+                val available = updateState as? UpdateCheckState.Available
+                if (available != null) {
+                    Button(onClick = { viewModel.showAvailableUpdate(available.info) }) { Text("Show update") }
+                } else {
+                    val checking = updateState == UpdateCheckState.Checking
+                    OutlinedButton(
+                        onClick = { viewModel.checkForUpdates(version) },
+                        enabled = !checking
+                    ) { Text(if (checking) "Checking…" else "Check for updates") }
+                }
+            }
         }
         SettingsCard("Found a bug?", "Tell us what went wrong and what you were doing when it happened. Reports are tracked on GitHub.") {
             val ctx = LocalContext.current
@@ -119,6 +138,16 @@ private fun ToggleRow(title: String, subtitle: String, checked: Boolean, onChang
         }
         Switch(checked = checked, onCheckedChange = onChange)
     }
+}
+
+@Composable
+private fun UpdateStatusText(text: String, error: Boolean = false) {
+    Text(
+        text,
+        style = MaterialTheme.typography.bodyMedium,
+        color = if (error) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(bottom = 8.dp)
+    )
 }
 
 @Composable

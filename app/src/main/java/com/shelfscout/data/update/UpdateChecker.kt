@@ -34,13 +34,25 @@ private data class GitHubAsset(
     @SerialName("browser_download_url") val url: String = ""
 )
 
+/** Result of a manual or automatic update check. */
+sealed interface CheckResult {
+    data class Available(val info: UpdateInfo) : CheckResult
+    data object UpToDate : CheckResult
+    /** Offline, rate limited, or GitHub returned something we could not read. */
+    data object Failed : CheckResult
+}
+
 /** Checks the latest GitHub release and reports it when it is newer than the installed version. */
 object UpdateChecker {
     private const val LATEST_URL = "https://api.github.com/repos/trilokmehta/ShelfScout/releases/latest"
     private val json = Json { ignoreUnknownKeys = true }
 
     /** Returns the update, or null when up to date, offline, rate limited or on any error. Never throws. */
-    suspend fun check(currentVersion: String): UpdateInfo? = withContext(Dispatchers.IO) {
+    suspend fun check(currentVersion: String): UpdateInfo? =
+        (status(currentVersion) as? CheckResult.Available)?.info
+
+    /** Like [check], but tells "up to date" apart from "could not check". Never throws. */
+    suspend fun status(currentVersion: String): CheckResult = withContext(Dispatchers.IO) {
         runCatching {
             val conn = (URL(LATEST_URL).openConnection() as HttpURLConnection).apply {
                 connectTimeout = 8_000
@@ -48,12 +60,14 @@ object UpdateChecker {
                 setRequestProperty("Accept", "application/vnd.github+json")
             }
             try {
-                if (conn.responseCode != 200) return@runCatching null
-                parse(conn.inputStream.bufferedReader().use { it.readText() }, currentVersion)
+                if (conn.responseCode != 200) return@runCatching CheckResult.Failed
+                val body = conn.inputStream.bufferedReader().use { it.readText() }
+                if (runCatching { json.decodeFromString<GitHubRelease>(body) }.isFailure) return@runCatching CheckResult.Failed
+                parse(body, currentVersion)?.let { CheckResult.Available(it) } ?: CheckResult.UpToDate
             } finally {
                 conn.disconnect()
             }
-        }.getOrNull()
+        }.getOrDefault(CheckResult.Failed)
     }
 
     internal fun parse(body: String, currentVersion: String): UpdateInfo? {
